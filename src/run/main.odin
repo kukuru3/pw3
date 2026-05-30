@@ -1,0 +1,68 @@
+package run
+
+import krdebug "krog:debug"
+import krui "krog:ui"
+
+import dbg "game:debug"
+import "game:game"
+import "game:rendering"
+
+// import "game:devtools"
+
+import rl "vendor:raylib"
+
+main :: proc() {
+	context.allocator, context.temp_allocator = krdebug.create_tracker_allocators()
+
+	rl.InitWindow(800, 600, "Goranoids")
+	defer rl.CloseWindow()
+
+	rl.SetTargetFPS(60)
+
+	game.init_all()
+	rendering.camera_init(&rendering.camera)
+
+	_ = krui.load_font("content/unifont.otf", 32, "unifont")
+
+	ACCUMULATOR_MAX :: 0.33
+	FIXED_DT :: 1.0 / 60
+
+	accumulator: f32 = 0
+	time := &game.gamestate.time
+
+
+	for !rl.WindowShouldClose() {
+		frame_time := rl.GetFrameTime()
+		time.wallclock += frame_time
+
+		// time accumulator
+		if !time.paused {
+			if frame_time > ACCUMULATOR_MAX do frame_time = ACCUMULATOR_MAX
+			time.gametime += frame_time
+			accumulator += frame_time
+			for accumulator > FIXED_DT {
+				accumulator -= FIXED_DT
+				time.tick += 1
+				game.game_tick()
+			}
+			time.interp = accumulator / FIXED_DT
+		}
+
+		// pause handling
+		if rl.GetKeyPressed() == rl.KeyboardKey.P {
+			time.paused = !time.paused
+		}
+
+		// devtools._dev_update_transformlogic()
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+
+		rendering.render_all()
+
+		dbg.render_debug_info()
+
+		rl.EndDrawing()
+
+		free_all(context.temp_allocator)
+	}
+}

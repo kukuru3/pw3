@@ -1,0 +1,20 @@
+package game
+
+import "krog:genmap"
+import km "krog:math"
+
+// adapter layer : here we declare stuff we need from other packages
+
+Key :: genmap.Key
+Pool :: genmap.Array
+
+xinsert :: genmap.insert
+xget :: genmap.get
+xinit :: genmap.init
+
+Color :: km.Color
+Pose :: km.Pose
+Rot :: km.Rot
+vec3 :: km.Pos
+
+pose_identity: Pose
