@@ -3,14 +3,16 @@ package game
 import "game:mem"
 
 init_all :: proc() {
-	init_repos()
+	// init_repos()
+	test_arena()
+
+
 	hardcode_blueprints()
 	populate_factions()
 	transform_initsystem(&gamestate.transforms)
 
 	generate_starting_units()
 
-	test_arena()
 
 }
 
@@ -33,24 +35,17 @@ populate_factions :: proc() {
 }
 
 @(private = "file")
-create_faction :: proc(name: string, cdecl: ColorDeclaration) -> FactionRef {
-	key, ptr := xinsert(&faction_repo, Faction{name = name, primary_color = process_color(cdecl)})
+create_faction :: proc(name: string, cdecl: ColorDeclaration) -> RefFaction {
+	key, ptr := xinsert(&repos.factions, Faction{name = name, primary_color = process_color(cdecl)})
 	return key
 }
 
 @(private = "file")
 find_blueprint :: proc(name: string) -> ^UnitDeclaration {
-	for &k in unit_declaration_repo.values {
+	for &k, idx in rules.units.data {
 		if k.name == name do return &k
 	}
 	return nil
-}
-
-find_blueprint_key_by_name :: proc(name: string) -> (key: Key(UnitDeclaration), ok: bool) {
-	for &k, idx in unit_declaration_repo.values {
-		if k.name == name do return unit_declaration_repo.refs[idx], true
-	}
-	return {}, false
 }
 
 @(private = "file")
@@ -64,24 +59,23 @@ generate_starting_units :: proc() {
 	bp := find_blueprint("Testing")
 	assert(bp != nil)
 
-	spawn("Testing", {}, faction_repo.refs[1])
-	spawn("Testing", {30, 0, 0}, faction_repo.refs[2])
-	spawn("Testing", {0, 0, 20}, faction_repo.refs[2])
-	spawn("Testing", {0, 20, 0}, faction_repo.refs[0])
+	spawn("Testing", {}, repos.factions.refs[1])
+	spawn("Testing", {30, 0, 0}, repos.factions.refs[2])
+	spawn("Testing", {0, 0, 20}, repos.factions.refs[2])
+	spawn("Testing", {0, 20, 0}, repos.factions.refs[0])
 }
 
 // advanced unit creation:
 // spawned : unexplained origin.
 // built : this has been built by a builder
 
-spawn :: proc(blueprint_id: string, pos: vec3, faction_id: FactionRef) -> ^Unit {
-	bp, ok := find_blueprint_key_by_name(blueprint_id)
-	if !ok do panic("blueprint not found")
+spawn :: proc(blueprint_id: string, pos: vec3, faction_id: RefFaction) -> ^Unit {
+	// bp := find_blueprint(blueprint_id)
 
-	refunit, ok2 := build_unit(bp)
+	refunit, ok2 := build_unit(RefUnitDecl{index = 0})
 	if !ok2 do return nil
 
-	unit := resolve(refunit)
+	unit := resolve_dyn_forced(refunit)
 	unit.faction = faction_id
 	unit.pose = {
 		position = pos,

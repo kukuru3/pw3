@@ -5,7 +5,7 @@ package game
 // global TIME variable
 
 GameState :: struct {
-	world_faction: FactionRef,
+	world_faction: RefFaction,
 	time:          GameTime,
 	transforms:    TransformSystem,
 }

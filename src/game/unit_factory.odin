@@ -1,17 +1,17 @@
 package game
 
 
-build_unit :: proc(declkey: Key(UnitDeclaration)) -> (result_unitkey: UnitRef, ok: bool) {
+build_unit :: proc(declkey: RefUnitDecl) -> (result_unitkey: RefUnit, ok: bool) {
 
 	_unit := Unit {
 		blueprint = declkey,
-		structure = {parts = make([dynamic]PartRef, 0, 4)},
+		structure = {parts = make([dynamic]RefPart, 0, 4)},
 	}
 
-	unitkey, unitptr := xinsert(&unit_repo, _unit)
+	unitkey, unitptr := xinsert(&repos.units, _unit)
 	unitptr.key = unitkey
 
-	decl := resolve(declkey)
+	decl := resolve_decl(declkey)
 	if decl == nil do return {}, false
 
 	if maxhp, ok := decl.caps.max_hp.?; ok {
@@ -22,7 +22,7 @@ build_unit :: proc(declkey: Key(UnitDeclaration)) -> (result_unitkey: UnitRef, o
 	}
 
 	// build unit structure:
-	keys := [MAX_PARTS]PartRef{} // helper array
+	keys := [MAX_PARTS]RefPart{} // helper array
 
 	create_nodes := decl.num_parts > 1
 
@@ -34,7 +34,7 @@ build_unit :: proc(declkey: Key(UnitDeclaration)) -> (result_unitkey: UnitRef, o
 			unit  = unitkey,
 		}
 
-		partkey, partptr := xinsert(&part_repo, part)
+		partkey, partptr := xinsert(&repos.parts, part)
 		keys[i] = partkey
 
 		append(&unitptr.structure.parts, partkey)
@@ -42,13 +42,12 @@ build_unit :: proc(declkey: Key(UnitDeclaration)) -> (result_unitkey: UnitRef, o
 		if create_nodes {
 			transform_node_key := transform_create(&gamestate.transforms)
 			partptr.transform_node = transform_node_key
-			part_tn := resolve(transform_node_key)
+			part_tn := resolve_dyn_forced(transform_node_key)
 
 			part_tn.local = part_decl.base_offset
 
 			if part_decl.parent_index >= 0 {
-				parent_part := resolve(keys[part_decl.parent_index])
-				assert(parent_part != nil, "Something wrong with index hierarchy of parts")
+				parent_part := resolve_dyn_forced(keys[part_decl.parent_index])
 				parent_transform_node_key, ok := parent_part.transform_node.?
 				if ok {
 					transform_reparent(&gamestate.transforms, partptr.transform_node.?, parent_transform_node_key, .KeepLocalTransform)

@@ -40,33 +40,32 @@ render_all :: proc() {
 _render_units :: proc() {
 
 	// every unit root part inherits the unit's world position and rotation
-	for &u in game.unit_repo.values {
+	for &u in game.repos.units.values {
 		assert(len(u.structure.parts) > 0, "Unit without at least one part not allowed")
-		p := game.resolve(u.structure.parts[0])
-		if p.transform_node != nil {
-			ptn := game.resolve(p.transform_node.?)
-			ptn.world = u.pose
-		}
+		// 	p := game.resolve_dyn(u.structure.parts[0])
+		// 	if p.transform_node != nil {
+		// 		ptn := game.resolve_dyn()
+		// 		ptn.world = u.pose
+		// 	}
 	}
 
-	for p in game.part_repo.values {
+	for p in game.repos.parts.values {
 		_draw_part(p)
 	}
 }
 
 _draw_part :: proc(part: game.Part) {
-
 	node, has_nodes := part.transform_node.?
-	unit := game.resolve(part.unit)
+	unit := game.resolve_dyn_forced(part.unit)
 	pose: game.Pose = unit.pose
 
 	if has_nodes {
 		pose = game.transform_getworldpose(game.gamestate.transforms, node)
 	}
 
-	f := game.resolve(unit.faction)
+	f := game.resolve_dyn_forced(unit.faction)
 
-  bp := game.resolve(unit.blueprint)
+	bp := game.resolve_decl(unit.blueprint)
 
 	decl := bp.structure[part.index]
 	#partial switch decl.graphics {

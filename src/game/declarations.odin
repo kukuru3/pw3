@@ -77,7 +77,7 @@ create_unit_decl :: proc(name: string) -> ^UnitDeclaration {
 
 	decl.structure[0].sizes = {4, 1.2, 0.6, 0}
 
-	_, ptr := xinsert(&unit_declaration_repo, decl)
+	key, ptr := register_decl(decl)
 	return ptr
 }
 

@@ -25,7 +25,7 @@ _dev_init_transforms :: proc() {
 		}
 	}
 
-	fmt.println("Total transforms", len(g.transforms_repo.values))
+	fmt.println("Total transforms", len(g.repos.transforms.values))
 }
 
 _dev_update_transformlogic :: proc() {

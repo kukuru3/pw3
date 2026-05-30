@@ -77,8 +77,7 @@ init_datamodel_memory :: proc() {
 	decl.structure[0].graphics = .FilledTriangle
 	decl.structure[0].sizes = {2, 1.2, 0.3, 0}
 
-	create_decl(decl)
-	mem.freeze(&pinned_memory)
+	register_decl(decl)
 }
 
 release_all_datamodel_memory :: proc() {
@@ -87,10 +86,17 @@ release_all_datamodel_memory :: proc() {
 }
 
 // receives a declaration object and inserts it into the appropriate rules pinned array
-create_decl :: proc(item: $T) {
+register_decl :: proc(item: $T) -> (key: DataKey(T), ptr: ^T) {
 	if pinned_memory.frozen do panic("Cannot create declaration in pinned memory - because pinned memory is frozen")
+
+	append_and_return :: proc(arr: ^$T/PinnedList($I), item: I) -> (key: DataKey(I), ptr: ^I) {
+		res := append(&arr.data, item)
+		idx := len(arr.data) - 1
+		return DataKey(I){index = i32(idx)}, &arr.data[idx]
+	}
+
 	when T == UnitDeclaration {
-		res := append(&rules.units.data, item)
+		return append_and_return(&rules.units, item)
 	}
 }
 
@@ -98,7 +104,7 @@ create_decl :: proc(item: $T) {
 // declarations live in rules
 resolve_decl :: proc(key: DataKey($T)) -> ^T {
 	when T == UnitDeclaration {
-		rules.units.data[key.index]
+		return &rules.units.data[key.index]
 	}
 	panic("Unhandled decl resolution")
 }
@@ -114,7 +120,7 @@ resolve_dyn :: proc(key: Maybe($K/genmap.Key($T))) -> (ptr: ^T, ok: bool) {
 	} else when T == Faction {
 		return xget(&repos.factions, k)
 	} else when T == Node {
-		return xget(&repos.transforms, t)
+		return xget(&repos.transforms, k)
 	}
 	return nil, false
 }
