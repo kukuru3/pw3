@@ -13,7 +13,6 @@ init_all :: proc() {
 
 	generate_starting_units()
 
-
 }
 
 cleanup_all :: proc() {
@@ -56,8 +55,8 @@ hardcode_blueprints :: proc() {
 
 @(private = "file")
 generate_starting_units :: proc() {
-	bp := find_blueprint("Testing")
-	assert(bp != nil)
+	//bp := find_blueprint("Testing")
+	//assert(bp != nil)
 
 	spawn("Testing", {}, repos.factions.refs[1])
 	spawn("Testing", {30, 0, 0}, repos.factions.refs[2])
@@ -70,8 +69,6 @@ generate_starting_units :: proc() {
 // built : this has been built by a builder
 
 spawn :: proc(blueprint_id: string, pos: vec3, faction_id: RefFaction) -> ^Unit {
-	// bp := find_blueprint(blueprint_id)
-
 	refunit, ok2 := build_unit(RefUnitDecl{index = 0})
 	if !ok2 do return nil
 

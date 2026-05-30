@@ -18,7 +18,7 @@ Node :: struct {
 	dirty:  b8,
 	local:  Pose,
 	world:  Pose,
-	parent: Maybe(Key(Node)),
+	parent: Key(Node),
 }
 
 transform_initsystem :: proc(sys: ^TransformSystem) {
@@ -32,7 +32,7 @@ transform_initsystem :: proc(sys: ^TransformSystem) {
 	root := Node {
 		depth  = 0,
 		dirty  = false,
-		parent = nil,
+		parent = {},
 		local  = {},
 		world  = {},
 	}
@@ -57,9 +57,8 @@ transform_create :: proc(sys: ^TransformSystem, parent: Maybe(Key(Node)) = nil) 
 	return key
 }
 
-transform_destroy :: proc(sys: ^TransformSystem, refmaybe: RefTransform, method: DestroyMethod = .UnparentChildren) -> (count: int) {
+transform_destroy :: proc(sys: ^TransformSystem, ref: RefTransform, method: DestroyMethod = .UnparentChildren) -> (count: int) {
 	count_destroyed := 0
-	ref := refmaybe.?
 
 	if method == .UnparentChildren {
 		idx := util.index_of(sys.update_order[:], ref)
@@ -75,19 +74,16 @@ transform_destroy :: proc(sys: ^TransformSystem, refmaybe: RefTransform, method:
 		for i < len(to_destroy) {
 			cur := to_destroy[i]
 			for update_ref in sys.update_order {
-				urm: Maybe(Key(Node)) = update_ref
-				n := resolve_dyn_forced(urm)
-				if n == nil do continue
-				if p_ref, ok := n.parent.?; ok && p_ref == cur {
-					append(&to_destroy, update_ref)
-				}
+				n, ok := resolve_dyn(update_ref)
+				if !ok do continue
+				if n.parent == cur do append(&to_destroy, update_ref)
 			}
 			i += 1
 		}
 		for r in to_destroy {
-			slot := util.index_of(sys.update_order[:], r.?)
+			slot := util.index_of(sys.update_order[:], r)
 			if slot >= 0 do unordered_remove(&sys.update_order, slot)
-			genmap.remove(&repos.transforms, r.?)
+			genmap.remove(&repos.transforms, r)
 			count_destroyed += 1
 		}
 		fmt.println("Destroyed subtree w/ key ", ref, ", count=", count_destroyed)
@@ -152,12 +148,12 @@ transform_propagate :: proc(sys: ^TransformSystem) {
 	// compute world transforms for dirty nodes
 
 	for ref in sys.update_order {
-		node := resolve_dyn_forced(cast(Maybe(Key(Node)))ref)
+		node := resolve_dyn_forced(ref)
 		assert(node != nil, "this should never happen - your ref does not point to a valid node")
 		if node == nil do continue
 		is_local := true
 
-		if node.parent != nil {
+		if keyhasdata(node.parent) {
 			parent, ok := resolve_dyn(node.parent)
 			if parent != nil {
 				if node.dirty || parent.dirty {
@@ -181,15 +177,13 @@ transform_propagate :: proc(sys: ^TransformSystem) {
 _maintain_update_order :: proc(sys: ^TransformSystem) {
 	// recompute depth of each node by walking its parent chain
 	for ref in sys.update_order {
-		node := resolve_dyn_forced(cast(Maybe(Key(Node)))ref)
-		if node == nil do continue
+		node, ok := resolve_dyn(ref)
+		if !ok do continue
 		d: u8 = 0
 		cur := node
 		for {
-			p_ref, has_p := cur.parent.?
-			if !has_p do break
-			p := resolve_dyn_forced(cast(Maybe(Key(Node)))p_ref)
-			if p == nil do break
+			p, hasval := resolve_dyn(cur.parent)
+			if !hasval do break
 			d += 1
 			cur = p
 		}
@@ -199,7 +193,7 @@ _maintain_update_order :: proc(sys: ^TransformSystem) {
 	fmt.printfln("Resorting update order...")
 	// sort shallowest-first so parents always precede children in propagation
 	slice.sort_by(sys.update_order[:], proc(a, b: Key(Node)) -> bool {
-		return resolve_dyn_forced(cast(Maybe(Key(Node)))a).depth < resolve_dyn_forced(cast(Maybe(Key(Node)))b).depth
+		return resolve_dyn_forced(a).depth < resolve_dyn_forced(b).depth
 	})
 }
 

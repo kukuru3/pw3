@@ -52,7 +52,7 @@ Unit :: struct {
 }
 
 Part :: struct {
-	unit:           RefUnit,
+	unit:           Key(Unit),
 	transform_node: RefTransform, // transform_node CAN BE NULL. This means that the unit has only 1 part.
 	index:          u8,
 }

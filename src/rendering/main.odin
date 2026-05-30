@@ -41,12 +41,11 @@ _render_units :: proc() {
 
 	// every unit root part inherits the unit's world position and rotation
 	for &u in game.repos.units.values {
+
+		// u.structure.parts[0].transform_node.world = u.pose
 		assert(len(u.structure.parts) > 0, "Unit without at least one part not allowed")
-		// 	p := game.resolve_dyn(u.structure.parts[0])
-		// 	if p.transform_node != nil {
-		// 		ptn := game.resolve_dyn()
-		// 		ptn.world = u.pose
-		// 	}
+		p := game.resolve_dyn(u.structure.parts[0]) or_continue
+		game.resolve_dyn_forced(p.transform_node).world = u.pose
 	}
 
 	for p in game.repos.parts.values {
@@ -55,12 +54,12 @@ _render_units :: proc() {
 }
 
 _draw_part :: proc(part: game.Part) {
-	node, has_nodes := part.transform_node.?
+	has_nodes := game.keyhasdata(part.transform_node)
 	unit := game.resolve_dyn_forced(part.unit)
 	pose: game.Pose = unit.pose
 
 	if has_nodes {
-		pose = game.transform_getworldpose(game.gamestate.transforms, node)
+		pose = game.transform_getworldpose(game.gamestate.transforms, part.transform_node)
 	}
 
 	f := game.resolve_dyn_forced(unit.faction)

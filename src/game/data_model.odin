@@ -55,7 +55,7 @@ repos: struct {
 init_datamodel_memory :: proc() {
 	ensure(!memory_initialized, "can't reinit memory")
 
-	mem.build_protected_block(&pinned_memory)
+	mem.init_protected_block(&pinned_memory)
 	memory_initialized = true
 
 	rules.units = create_pinned_declaration_array(UnitDeclaration)
@@ -64,20 +64,14 @@ init_datamodel_memory :: proc() {
 	genmap.init(&repos.parts)
 	genmap.init(&repos.factions)
 	genmap.init(&repos.transforms)
+}
 
-	decl := UnitDeclaration {
-		name = "Tank",
-		caps = {max_hp = 100},
-		behavior = {capabilities = {.AutoAcquisition, .FearsAA}},
-		num_parts = 1,
-		movement = {move_type = .Ground, rotation_speed = 10, acceleration = 10, max_speed = 3},
-		construction = {cost = {100, 0}, time = 10},
-	}
+freeze_declarations :: proc() {
+	mem.freeze_block(&pinned_memory)
+}
 
-	decl.structure[0].graphics = .FilledTriangle
-	decl.structure[0].sizes = {2, 1.2, 0.3, 0}
-
-	register_decl(decl)
+unfreeze_declarations :: proc() {
+	mem.unfreeze_block(&pinned_memory)
 }
 
 release_all_datamodel_memory :: proc() {
@@ -87,7 +81,7 @@ release_all_datamodel_memory :: proc() {
 
 // receives a declaration object and inserts it into the appropriate rules pinned array
 register_decl :: proc(item: $T) -> (key: DataKey(T), ptr: ^T) {
-	if pinned_memory.frozen do panic("Cannot create declaration in pinned memory - because pinned memory is frozen")
+	// if pinned_memory.frozen do panic("Cannot create declaration in pinned memory - because pinned memory is frozen")
 
 	append_and_return :: proc(arr: ^$T/PinnedList($I), item: I) -> (key: DataKey(I), ptr: ^I) {
 		res := append(&arr.data, item)
@@ -110,9 +104,7 @@ resolve_decl :: proc(key: DataKey($T)) -> ^T {
 }
 // resolves a dynamic index based on its type T
 // dynamic data lives in repos
-resolve_dyn :: proc(key: Maybe($K/genmap.Key($T))) -> (ptr: ^T, ok: bool) {
-	k, hask := key.?
-	if !hask do return nil, false
+resolve_dyn :: proc(k: $K/genmap.Key($T)) -> (ptr: ^T, ok: bool) {
 	when T == Unit {
 		return xget(&repos.units, k)
 	} else when T == Part {
@@ -125,7 +117,7 @@ resolve_dyn :: proc(key: Maybe($K/genmap.Key($T))) -> (ptr: ^T, ok: bool) {
 	return nil, false
 }
 
-resolve_dyn_forced :: proc(key: Maybe($K/genmap.Key($T))) -> ^T {
+resolve_dyn_forced :: proc(key: $K/genmap.Key($T)) -> ^T {
 	return resolve_dyn(key) or_else panic("Forced resolve of key failed")
 }
 
@@ -134,9 +126,14 @@ DataKey :: struct($T: typeid) {
 	index: i32,
 }
 
-RefUnit :: Maybe(genmap.Key(Unit))
-RefPart :: Maybe(genmap.Key(Part))
-RefFaction :: Maybe(genmap.Key(Faction))
-RefTransform :: Maybe(genmap.Key(Node))
+// this does NOT guarantee that the key points to a valid item
+keyhasdata :: proc(key: $K/genmap.Key($I)) -> bool {
+	return key.gen > 0 || key.index > 0
+}
+
+RefUnit :: genmap.Key(Unit)
+RefPart :: genmap.Key(Part)
+RefFaction :: genmap.Key(Faction)
+RefTransform :: genmap.Key(Node)
 
 RefUnitDecl :: DataKey(UnitDeclaration)

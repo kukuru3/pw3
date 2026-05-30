@@ -4,25 +4,31 @@ import "core:fmt"
 import "core:mem"
 import vmem "core:mem/virtual"
 
+// A simple "protected block" with its own growing arena allocator
+// Simply call init_protected_block() and you're set. Then call freeze_block and unfreeze_block at will
+// While frozen, the block / arena cannot be written into
+// the intended use case is memory that is create once, read only afterwards - unit consts, etc.
+
+// The use case is an arena that can be
 ProtectedBlock :: struct {
 	arena:  vmem.Arena,
 	alloc:  mem.Allocator,
 	frozen: bool,
 }
 
-build_protected_block :: proc(block: ^ProtectedBlock) {
+init_protected_block :: proc(block: ^ProtectedBlock) {
 	err := vmem.arena_init_growing(&block.arena)
 	ensure(err == .None, "Problem initializing arena")
 	block.alloc = vmem.arena_allocator(&block.arena)
 }
 
 teardown_protected_block :: proc(block: ^ProtectedBlock) {
-	if block.frozen do unfreeze(block)
+	if block.frozen do unfreeze_block(block)
 	vmem.arena_destroy(&block.arena)
 	block.frozen = false
 }
 
-freeze :: proc(block: ^ProtectedBlock) -> (ok: bool) {
+freeze_block :: proc(block: ^ProtectedBlock) -> (ok: bool) {
 	ensure(block != nil, "Cannot freeze nil block")
 	if block.frozen {
 		fmt.println("block already frozen")
@@ -39,7 +45,7 @@ freeze :: proc(block: ^ProtectedBlock) -> (ok: bool) {
 	return true
 }
 
-unfreeze :: proc(block: ^ProtectedBlock) -> (ok: bool) {
+unfreeze_block :: proc(block: ^ProtectedBlock) -> (ok: bool) {
 	ensure(block != nil, "Cannot unfreeze nil block")
 	if !block.frozen {
 		fmt.println("block already unfrozen")
@@ -52,5 +58,5 @@ unfreeze :: proc(block: ^ProtectedBlock) -> (ok: bool) {
 		vmem.protect(rawptr(b), header + b.committed, {.Read, .Write})
 	}
 	block.frozen = false
-	return false
+	return true
 }
