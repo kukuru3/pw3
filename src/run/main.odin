@@ -20,6 +20,9 @@ main :: proc() {
 	rl.SetTargetFPS(60)
 
 	game.init_all()
+
+	defer game.cleanup_all()
+
 	rendering.camera_init(&rendering.camera)
 
 	_ = krui.load_font("content/unifont.otf", 32, "unifont")

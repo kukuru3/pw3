@@ -32,9 +32,9 @@ resolve :: proc(key: Key($T)) -> ^T {
 		node, ok := xget(&transforms_repo, key)
 		if ok do return node
 	} else when T == UnitDeclaration {
-    bp, ok := xget(&unit_declaration_repo, key)
-    if ok do return bp
-  }
+		bp, ok := xget(&unit_declaration_repo, key)
+		if ok do return bp
+	}
 	return nil
 }
 
@@ -52,14 +52,12 @@ RfNode :: Maybe(Key(Node))
 RfUnitDecl :: Maybe(Key(UnitDeclaration))
 
 
-
-
 // data structure:
 
 // dynamic repos: handle maps. Game-time stuff. Things get deleted all the time.
-// fixed repos: arrays etc. Load-time stuff. 
+// fixed repos: arrays etc. Load-time stuff.
 
 // note that the "load-time stuff" does not need to be loaded at game start (but we may as well since it's tiny)
 // it ONLY NEEDS TO BE LOADED at thehe boundary time when the game layer gets initialized
 
-// one thing is important: WE DO NOT EVER OBTAIN WRITABLE POINTERS TO FIXED DATA. 
+// one thing is important: WE DO NOT EVER OBTAIN WRITABLE POINTERS TO FIXED DATA.

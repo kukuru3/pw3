@@ -1,5 +1,7 @@
 package game
 
+import "game:mem"
+
 init_all :: proc() {
 	init_repos()
 	hardcode_blueprints()
@@ -8,6 +10,19 @@ init_all :: proc() {
 
 	generate_starting_units()
 
+	test_arena()
+
+}
+
+cleanup_all :: proc() {
+	release_all_datamodel_memory()
+}
+
+test_arena :: proc() {
+	// arena : mem.ProtectedArena
+	// arena := mem.build_protected_arena()
+	//
+	init_datamodel_memory()
 }
 
 @(private = "file")
@@ -23,7 +38,7 @@ create_faction :: proc(name: string, cdecl: ColorDeclaration) -> FactionRef {
 	return key
 }
 
-@(private="file")
+@(private = "file")
 find_blueprint :: proc(name: string) -> ^UnitDeclaration {
 	for &k in unit_declaration_repo.values {
 		if k.name == name do return &k
@@ -31,11 +46,11 @@ find_blueprint :: proc(name: string) -> ^UnitDeclaration {
 	return nil
 }
 
-find_blueprint_key_by_name :: proc(name : string) -> (key : Key(UnitDeclaration), ok: bool) {
-  for &k, idx in unit_declaration_repo.values {
-    if k.name == name do return unit_declaration_repo.refs[idx], true
-  }
-  return {}, false
+find_blueprint_key_by_name :: proc(name: string) -> (key: Key(UnitDeclaration), ok: bool) {
+	for &k, idx in unit_declaration_repo.values {
+		if k.name == name do return unit_declaration_repo.refs[idx], true
+	}
+	return {}, false
 }
 
 @(private = "file")
@@ -55,16 +70,16 @@ generate_starting_units :: proc() {
 	spawn("Testing", {0, 20, 0}, faction_repo.refs[0])
 }
 
-// advanced unit creation: 
+// advanced unit creation:
 // spawned : unexplained origin.
 // built : this has been built by a builder
 
 spawn :: proc(blueprint_id: string, pos: vec3, faction_id: FactionRef) -> ^Unit {
-  bp, ok := find_blueprint_key_by_name(blueprint_id)
-  if !ok do panic("blueprint not found")
+	bp, ok := find_blueprint_key_by_name(blueprint_id)
+	if !ok do panic("blueprint not found")
 
-  refunit, ok2 := build_unit(bp)
-  if !ok2 do return nil
+	refunit, ok2 := build_unit(bp)
+	if !ok2 do return nil
 
 	unit := resolve(refunit)
 	unit.faction = faction_id

@@ -8,37 +8,43 @@ NUM_RESOURCES :: 2
 ResourcePool :: distinct [NUM_RESOURCES]i32
 
 UnitDeclaration :: struct {
-	name:      string,
-	caps:      UnitCaps,
-	structure: [MAX_PARTS]PartDeclaration,
-  num_parts: int,
-
-  behavior: struct { 
-    capabilities : bit_set[enum {
-      Automated, Sentinel, RotateBeforeMoving, Evasive, Defensive,
-      Paradrops, HasMinimumSpeed, AutoAcquisition, FearsAA,
-    }],
-  },
-
-  movement : struct {
-    move_type : enum { Static, Ground, Hover, Flying },
-    rotation_speed: f32, 
-    acceleration: f32,
-    max_speed: f32, 
-    // ripple: f32, 
-    // _cachedDR: f32, // vmax ^ 2 / 2A,
-
-    airplane : Maybe(struct {
-       
-    }),
-  },
-
-  construction : struct {
-    cost: ResourcePool,
-    time: f32,
-    requirements: int  
-  },
-  /*
+	name:         string,
+	caps:         UnitCaps,
+	structure:    [MAX_PARTS]PartDeclaration,
+	num_parts:    int,
+	behavior:     struct {
+		capabilities: bit_set[enum {
+			Automated,
+			Sentinel,
+			RotateBeforeMoving,
+			Evasive,
+			Defensive,
+			Paradrops,
+			HasMinimumSpeed,
+			AutoAcquisition,
+			FearsAA,
+		}],
+	},
+	movement:     struct {
+		move_type:      enum {
+			Static,
+			Ground,
+			Hover,
+			Flying,
+		},
+		rotation_speed: f32,
+		acceleration:   f32,
+		max_speed:      f32,
+		// ripple: f32,
+		// _cachedDR: f32, // vmax ^ 2 / 2A,
+		airplane:       Maybe(struct {}),
+	},
+	construction: struct {
+		cost:         ResourcePool,
+		time:         f32,
+		requirements: int,
+	},
+	/*
   flourishes : struct {
     maneuvers : bit_set[enum { roll, strafe }],
     ejects: bool
@@ -58,7 +64,7 @@ PartDeclaration :: struct {
 create_unit_decl :: proc(name: string) -> ^UnitDeclaration {
 	decl := UnitDeclaration {
 		name = name,
-    caps = {max_hp = 100},
+		caps = {max_hp = 100},
 		num_parts = 1,
 	}
 
@@ -87,7 +93,7 @@ append_part :: proc(blueprint: ^UnitDeclaration, name: string, index_of_parent: 
 }
 
 UnitCaps :: struct {
-  max_hp : Maybe(i32),
+	max_hp: Maybe(i32),
 }
 
 // A hint as to how a part might be drawn.

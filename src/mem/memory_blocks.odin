@@ -1,0 +1,56 @@
+package game_mem
+
+import "core:fmt"
+import "core:mem"
+import vmem "core:mem/virtual"
+
+ProtectedBlock :: struct {
+	arena:  vmem.Arena,
+	alloc:  mem.Allocator,
+	frozen: bool,
+}
+
+build_protected_block :: proc(block: ^ProtectedBlock) {
+	err := vmem.arena_init_growing(&block.arena)
+	ensure(err == .None, "Problem initializing arena")
+	block.alloc = vmem.arena_allocator(&block.arena)
+}
+
+teardown_protected_block :: proc(block: ^ProtectedBlock) {
+	if block.frozen do unfreeze(block)
+	vmem.arena_destroy(&block.arena)
+	block.frozen = false
+}
+
+freeze :: proc(block: ^ProtectedBlock) -> (ok: bool) {
+	ensure(block != nil, "Cannot freeze nil block")
+	if block.frozen {
+		fmt.println("block already frozen")
+		return false
+	}
+
+	for b := block.arena.curr_block; b != nil; b = b.prev {
+		if b.base == nil || b.committed == 0 do continue
+		header := uint(uintptr(b.base) - uintptr(b)) // bytes before usable
+		ok := vmem.protect(rawptr(b), header + b.committed, {.Read})
+		ensure(ok, "fixed arena freeze failed")
+	}
+	block.frozen = true
+	return true
+}
+
+unfreeze :: proc(block: ^ProtectedBlock) -> (ok: bool) {
+	ensure(block != nil, "Cannot unfreeze nil block")
+	if !block.frozen {
+		fmt.println("block already unfrozen")
+		return false
+	}
+
+	for b := block.arena.curr_block; b != nil; b = b.prev {
+		if b.base == nil || b.committed == 0 do continue
+		header := uint(uintptr(b.base) - uintptr(b))
+		vmem.protect(rawptr(b), header + b.committed, {.Read, .Write})
+	}
+	block.frozen = false
+	return false
+}
