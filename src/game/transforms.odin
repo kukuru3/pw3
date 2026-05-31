@@ -153,7 +153,7 @@ transform_propagate :: proc(sys: ^TransformSystem) {
 		if node == nil do continue
 		is_local := true
 
-		if keyhasdata(node.parent) {
+		if !is_zero_key(node.parent) {
 			parent, ok := resolve_dyn(node.parent)
 			if parent != nil {
 				if node.dirty || parent.dirty {

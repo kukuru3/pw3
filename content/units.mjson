@@ -1,0 +1,23 @@
+[{
+  name: "Triangle"
+  caps: { max_hp: 100 }
+
+  num_parts: 1
+  structure: [
+   { name: "Base", sizes: [3,0,0,0], graphics: Circle }
+  ]
+  behavior: {
+    capabilities: 0
+  }
+  movement: {
+    move_type: "Ground"
+    rotation_speed: 20
+    acceleration: 10
+    max_speed: 3
+  }
+  construction: {
+    cost:  [100, 10]
+    time: 10
+    requirements: 0
+  }  
+}]

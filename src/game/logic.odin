@@ -2,13 +2,6 @@ package game
 
 import "krog:genmap"
 
-GameTime :: struct {
-	tick:      i32,
-	wallclock: f32,
-	gametime:  f32,
-	interp:    f32,
-	paused:    bool,
-}
 
 
 game_tick :: proc() { 	// entire game logic on a fixed loop

@@ -49,7 +49,7 @@ build_unit :: proc(declkey: RefUnitDecl) -> (result_unitkey: RefUnit, ok: bool) 
 			if part_decl.parent_index >= 0 {
 				parent_part := resolve_dyn_forced(keys[part_decl.parent_index])
 				parent_transform_node_key := parent_part.transform_node
-				if keyhasdata(parent_transform_node_key) {
+				if !is_zero_key(parent_transform_node_key) {
 					transform_reparent(&gamestate.transforms, partptr.transform_node, parent_transform_node_key, .KeepLocalTransform)
 				}
 			}

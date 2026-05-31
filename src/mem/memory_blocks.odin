@@ -4,13 +4,19 @@ import "core:fmt"
 import "core:mem"
 import vmem "core:mem/virtual"
 
+// kandidate for promotion to KROG
+
 // A simple "protected block" with its own growing arena allocator
 // Simply call init_protected_block() and you're set. Then call freeze_block and unfreeze_block at will
 // While frozen, the block / arena cannot be written into
 // the intended use case is memory that is create once, read only afterwards - unit consts, etc.
 
-// The use case is an arena that can be
-ProtectedBlock :: struct {
+// The use case is an arena that can be grown on and you fill it with stuff on game load or level load, 
+// and then you freeze it so it becomes effectively read-only.
+// this then gives you the full benefits of accessing by pointer, without the fear of accidentally
+// overwriting it.
+
+ProtectedBlock :: struct { 
 	arena:  vmem.Arena,
 	alloc:  mem.Allocator,
 	frozen: bool,

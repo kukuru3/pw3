@@ -9,7 +9,9 @@ ResourcePool :: distinct [NUM_RESOURCES]i32
 
 UnitDeclaration :: struct {
 	name:         string,
-	caps:         UnitCaps,
+	caps:         struct {
+		max_hp: Maybe(i32),
+	},
 	structure:    [MAX_PARTS]PartDeclaration,
 	num_parts:    int,
 	behavior:     struct {
@@ -54,7 +56,7 @@ UnitDeclaration :: struct {
 
 
 PartDeclaration :: struct {
-	name:         string,
+	name:         RefStr,
 	base_offset:  Pose,
 	parent_index: int,
 	sizes:        [4]f32, // general-purpose array, depends on graphics type
@@ -90,10 +92,6 @@ append_part :: proc(blueprint: ^UnitDeclaration, name: string, index_of_parent: 
 		parent_index = int(index_of_parent),
 	}
 	return &blueprint.structure[idx]
-}
-
-UnitCaps :: struct {
-	max_hp: Maybe(i32),
 }
 
 // A hint as to how a part might be drawn.

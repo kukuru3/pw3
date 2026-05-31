@@ -1,29 +1,17 @@
 package game
 
-import "game:mem"
-
 init_all :: proc() {
-	// init_repos()
-	test_arena()
-
-
+  init_datamodel_memory()
 	hardcode_blueprints()
+  freeze_declarations()
+
 	populate_factions()
 	transform_initsystem(&gamestate.transforms)
-
 	generate_starting_units()
-
 }
 
 cleanup_all :: proc() {
 	release_all_datamodel_memory()
-}
-
-test_arena :: proc() {
-	// arena : mem.ProtectedArena
-	// arena := mem.build_protected_arena()
-	//
-	init_datamodel_memory()
 }
 
 @(private = "file")
@@ -55,19 +43,13 @@ hardcode_blueprints :: proc() {
 
 @(private = "file")
 generate_starting_units :: proc() {
-	//bp := find_blueprint("Testing")
-	//assert(bp != nil)
-
 	spawn("Testing", {}, repos.factions.refs[1])
 	spawn("Testing", {30, 0, 0}, repos.factions.refs[2])
 	spawn("Testing", {0, 0, 20}, repos.factions.refs[2])
 	spawn("Testing", {0, 20, 0}, repos.factions.refs[0])
 }
 
-// advanced unit creation:
-// spawned : unexplained origin.
-// built : this has been built by a builder
-
+// in the future, we may want to disambiguate between mid-mission instantiation and on-startup instantiation
 spawn :: proc(blueprint_id: string, pos: vec3, faction_id: RefFaction) -> ^Unit {
 	refunit, ok2 := build_unit(RefUnitDecl{index = 0})
 	if !ok2 do return nil

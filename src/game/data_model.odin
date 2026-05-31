@@ -1,8 +1,4 @@
 package game
-
-import "game:mem"
-import "krog:genmap"
-
 // replaces data_repos.odin
 // there are multiple memory access types.
 
@@ -18,7 +14,11 @@ import "krog:genmap"
 // but once mission is loaded, this state is IMMUTABLE.
 // We are currently trying to enforce memory immutability on the immutable level
 
-@(private = "file")
+import "game:mem"
+import "krog:genmap"
+
+
+// First, some implementation details:
 PinnedList :: struct($T: typeid) {
 	data: [dynamic]T,
 }
@@ -27,12 +27,15 @@ PinnedList :: struct($T: typeid) {
 pinned_memory: mem.ProtectedBlock
 
 @(private = "file")
+string_vault: mem.ProtectedBlock
+
+@(private = "file")
 memory_initialized: bool
 
-// creates a list in pinned memory
-//
+// creates a [dynamic]T array in pinned memory
+
 @(private = "file")
-create_pinned_declaration_array :: proc($T: typeid, pre_capacity: int = 4) -> PinnedList(T) {
+create_dynamic_array_in_pinned_memory :: proc($T: typeid, pre_capacity: int = 4) -> PinnedList(T) {
 	ensure(memory_initialized, "Memory not initialized!")
 	p := PinnedList(T){}
 	p.data = make([dynamic]T, 0, pre_capacity, pinned_memory.alloc)
@@ -40,9 +43,14 @@ create_pinned_declaration_array :: proc($T: typeid, pre_capacity: int = 4) -> Pi
 }
 
 // =================================================
+// now the data model of the app
 
 rules: struct {
 	units: PinnedList(UnitDeclaration),
+}
+
+vaults: struct {
+	strings: PinnedList(u8),
 }
 
 repos: struct {
@@ -56,14 +64,32 @@ init_datamodel_memory :: proc() {
 	ensure(!memory_initialized, "can't reinit memory")
 
 	mem.init_protected_block(&pinned_memory)
+	mem.init_protected_block(&string_vault)
+
 	memory_initialized = true
 
-	rules.units = create_pinned_declaration_array(UnitDeclaration)
+	rules.units = create_dynamic_array_in_pinned_memory(UnitDeclaration)
+	vaults.strings = PinnedList(u8){}
+	vaults.strings.data = make([dynamic]u8, 0, 1024 * 1024, string_vault.alloc)
 
 	genmap.init(&repos.units)
 	genmap.init(&repos.parts)
 	genmap.init(&repos.factions)
 	genmap.init(&repos.transforms)
+}
+
+// when working with strings in pinned memory, you probably want to put them here.
+RefStr :: mem.RefStr
+
+// "interns" a string, deduping it and obtaining a reference into the string vault
+str_put :: proc(str: string) -> RefStr {
+	return mem.internstr_put(str, &vaults.strings.data)
+}
+
+// given a reference, retrieve a string from the vault
+// string vault is long-lived, so this string will persist between frames.
+str_get :: proc(key: RefStr) -> string {
+	return mem.internstr_getvalue(key, &vaults.strings.data)
 }
 
 freeze_declarations :: proc() {
@@ -81,7 +107,7 @@ release_all_datamodel_memory :: proc() {
 
 // receives a declaration object and inserts it into the appropriate rules pinned array
 register_decl :: proc(item: $T) -> (key: DataKey(T), ptr: ^T) {
-	// if pinned_memory.frozen do panic("Cannot create declaration in pinned memory - because pinned memory is frozen")
+	if pinned_memory.frozen do panic("Cannot create declaration, pinned memory is frozen")
 
 	append_and_return :: proc(arr: ^$T/PinnedList($I), item: I) -> (key: DataKey(I), ptr: ^I) {
 		res := append(&arr.data, item)
@@ -127,8 +153,8 @@ DataKey :: struct($T: typeid) {
 }
 
 // this does NOT guarantee that the key points to a valid item
-keyhasdata :: proc(key: $K/genmap.Key($I)) -> bool {
-	return key.gen > 0 || key.index > 0
+is_zero_key :: proc(key: $K/genmap.Key($I)) -> bool {
+	return key.gen == 0 && key.index == 0
 }
 
 RefUnit :: genmap.Key(Unit)
