@@ -6,9 +6,8 @@ import krui "krog:ui"
 import dbg "game:debug"
 import "game:game"
 import "game:rendering"
-// import gameio "game:io"
 
-// import "game:devtools"
+import "game:data"
 
 import rl "vendor:raylib"
 
@@ -20,6 +19,7 @@ main :: proc() {
 
 	rl.SetTargetFPS(60)
 
+	data.init_datamodel_memory()
 	game.init_all()
 
 	// decls := gameio.load_units(context.allocator)

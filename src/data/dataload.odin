@@ -1,9 +1,9 @@
-package game
+package game_data
+
 import "base:runtime"
 import "core:encoding/json"
 import "core:os"
-import "core:reflect"
-
+import kmem "krog:mem"
 unmarshal_refstr :: proc(p: ^json.Parser, v: any) -> json.Unmarshal_Error {
 	obj_val, obj_err := json.parse_value(p)
 	defer json.destroy_value(obj_val)
@@ -13,7 +13,7 @@ unmarshal_refstr :: proc(p: ^json.Parser, v: any) -> json.Unmarshal_Error {
 	if !ok do return .Invalid_Data
 
 	handle := str_put(str)
-	(^RefStr)(v.data)^ = handle
+	(^kmem.RefStr)(v.data)^ = handle
 
 	json.advance_token(p)
 
@@ -21,13 +21,11 @@ unmarshal_refstr :: proc(p: ^json.Parser, v: any) -> json.Unmarshal_Error {
 }
 
 load_units :: proc() {
-
-
 	file := os.read_entire_file("content/units.mjson", context.temp_allocator) or_else panic("failed to read")
 	json.set_user_unmarshalers(new(map[typeid]json.User_Unmarshaler))
-	json.register_user_unmarshaler(RefStr, unmarshal_refstr)
+	json.register_user_unmarshaler(kmem.RefStr, unmarshal_refstr)
 	jsonstr := string(file) // loading directly into pinned memory like madmen:
-	json.unmarshal(file, &rules.units.data, json.Specification.MJSON, allocator = rules.units.data.allocator)
+	json.unmarshal(file, &rules.units, json.Specification.MJSON)
 
 	// parsed_units := make([dynamic]UnitDeclaration, 0, 20, context.temp_allocator)
 	// json.unmarshal(file, &parsed_units, json.Specification.MJSON)

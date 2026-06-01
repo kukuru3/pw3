@@ -1,12 +1,10 @@
 package game
+import "game:data"
 
 init_all :: proc() {
-	init_datamodel_memory()
 	hardcode_blueprints()
-
-	load_units()
-
-	freeze_declarations() // we do not freeze the string vault just yet
+	data.load_units()
+	data.freeze_declarations() // we do not freeze the string vault just yet
 
 	populate_factions()
 	transform_initsystem(&gamestate.transforms)
@@ -14,7 +12,8 @@ init_all :: proc() {
 }
 
 cleanup_all :: proc() {
-	release_all_datamodel_memory()
+	data.release_pinned_memory()
+
 }
 
 @(private = "file")
@@ -31,17 +30,17 @@ create_faction :: proc(name: string, cdecl: ColorDeclaration) -> RefFaction {
 }
 
 @(private = "file")
-find_blueprint :: proc(name: string) -> ^UnitDeclaration {
-	for &k, idx in rules.units.data {
-		if str_get(k.name) == name do return &k
+find_blueprint :: proc(name: string) -> ^data.UnitDeclaration {
+	for &k, idx in data.rules.units {
+		if data.str_get(k.name) == name do return &k
 	}
 	return nil
 }
 
 @(private = "file")
 hardcode_blueprints :: proc() {
-	decl := create_unit_decl("Testing")
-	part := append_part(decl, "SpinnyThingie", 0)
+	decl := data.create_unit_decl("Testing")
+	part := data.append_part(decl, "SpinnyThingie", 0)
 }
 
 @(private = "file")
@@ -54,7 +53,7 @@ generate_starting_units :: proc() {
 
 // in the future, we may want to disambiguate between mid-mission instantiation and on-startup instantiation
 spawn :: proc(blueprint_id: string, pos: vec3, faction_id: RefFaction) -> ^Unit {
-	refunit, ok2 := build_unit(RefUnitDecl{index = 0})
+	refunit, ok2 := build_unit(data.RefUnitDecl{index = 0})
 	if !ok2 do return nil
 
 	unit := resolve_dyn_forced(refunit)

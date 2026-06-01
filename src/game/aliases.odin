@@ -1,5 +1,6 @@
 package game
 
+import "game:data"
 import "krog:genmap"
 import km "krog:math"
 
@@ -18,3 +19,5 @@ Rot :: km.Rot
 vec3 :: km.Pos
 
 pose_identity: Pose
+
+RefUnitDecl :: data.RefUnitDecl

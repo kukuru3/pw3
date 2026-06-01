@@ -3,6 +3,7 @@ package rendering
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
+import "game:data"
 import "game:game"
 import krmath "krog:math"
 import rl "vendor:raylib"
@@ -54,7 +55,8 @@ _draw_part :: proc(part: game.Part) {
 
 	f := game.resolve_dyn_forced(unit.faction)
 
-	bp := game.resolve_decl(unit.blueprint)
+
+	bp := data.resolve_decl(unit.blueprint)
 
 	decl := bp.structure[part.index]
 	#partial switch decl.graphics {

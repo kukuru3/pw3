@@ -1,7 +1,8 @@
 package game
 
+import "game:data"
 
-build_unit :: proc(declkey: RefUnitDecl) -> (result_unitkey: RefUnit, ok: bool) {
+build_unit :: proc(declkey: data.RefUnitDecl) -> (result_unitkey: RefUnit, ok: bool) {
 
 	_unit := Unit {
 		blueprint = declkey,
@@ -11,7 +12,7 @@ build_unit :: proc(declkey: RefUnitDecl) -> (result_unitkey: RefUnit, ok: bool) 
 	unitkey, unitptr := xinsert(&repos.units, _unit)
 	unitptr.key = unitkey
 
-	decl := resolve_decl(declkey)
+	decl := data.resolve_decl(declkey)
 	if decl == nil do return {}, false
 
 	if maxhp, ok := decl.caps.max_hp.?; ok {
@@ -22,7 +23,7 @@ build_unit :: proc(declkey: RefUnitDecl) -> (result_unitkey: RefUnit, ok: bool) 
 	}
 
 	// build unit structure:
-	keys := [MAX_PARTS]RefPart{} // helper array
+	keys := [data.MAX_PARTS]RefPart{} // helper array
 
 	create_nodes := decl.num_parts > 1
 

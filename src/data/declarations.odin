@@ -1,8 +1,14 @@
-package game
+package game_data
 
 import "core:container/small_array"
+import km "krog:math"
+import kmem "krog:mem"
+
+RefStr :: kmem.RefStr
+
 // "Declarations" are like rules. These are classes that are loaded once, on app startup (or before game load as needed)
 // and these live in their own repositories
+//
 MAX_PARTS :: 5
 NUM_RESOURCES :: 2
 
@@ -14,7 +20,7 @@ UnitDeclaration :: struct {
 		max_hp: Maybe(i32),
 	},
 	structure:    [MAX_PARTS]PartDeclaration,
-	structure2:   small_array.Small_Array(MAX_PARTS, PartDeclaration),
+	// structure2:   small_array.Small_Array(MAX_PARTS, PartDeclaration),
 	num_parts:    int,
 	behavior:     struct {
 		capabilities: bit_set[enum {
@@ -58,8 +64,8 @@ UnitDeclaration :: struct {
 
 
 PartDeclaration :: struct {
-	name:         RefStr,
-	base_offset:  Pose,
+	name:         kmem.RefStr,
+	base_offset:  km.Pose,
 	parent_index: int,
 	sizes:        [4]f32, // general-purpose array, depends on graphics type
 	graphics:     PartGraphic,
