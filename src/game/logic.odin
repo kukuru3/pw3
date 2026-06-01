@@ -19,10 +19,9 @@ game_tick :: proc() { 	// entire game logic on a fixed loop
 	for &u in repos.units.values {
 		n := len(u.structure.parts)
 		if n > 1 {
-			nd := get_transformnode(&u, 0)
-			nd.world = u.pose
-			// nd.dirty = true
-			// get_transformnode(&u, 0).world = u.pose
+			nd0 := get_transformnode(&u, 0)
+
+			nd0.local = u.pose // the node is childed to world root
 		}
 	}
 

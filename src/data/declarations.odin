@@ -62,33 +62,13 @@ UnitDeclaration :: struct {
   */
 }
 
-
 PartDeclaration :: struct {
 	name:         kmem.RefStr,
-	base_offset:  km.Pose,
+	offset:       [3]f32,
+	euler:        [3]f32,
 	parent_index: int,
 	sizes:        [4]f32, // general-purpose array, depends on graphics type
 	graphics:     PartGraphic,
-}
-
-create_unit_decl :: proc(name: string) -> ^UnitDeclaration {
-	decl := UnitDeclaration {
-		name = str_put(name),
-		caps = {max_hp = 100},
-		num_parts = 1,
-	}
-
-	decl.structure[0] = PartDeclaration {
-		name         = str_put("Root"),
-		base_offset  = {},
-		parent_index = -1,
-		graphics     = .Triangle,
-	}
-
-	decl.structure[0].sizes = {4, 1.2, 0.6, 0}
-
-	key, ptr := register_decl(decl)
-	return ptr
 }
 
 append_part :: proc(blueprint: ^UnitDeclaration, name: string, index_of_parent: u8) -> ^PartDeclaration {
@@ -96,7 +76,6 @@ append_part :: proc(blueprint: ^UnitDeclaration, name: string, index_of_parent: 
 	blueprint.num_parts += 1
 	blueprint.structure[idx] = PartDeclaration {
 		name         = str_put(name),
-		base_offset  = {},
 		parent_index = int(index_of_parent),
 	}
 	return &blueprint.structure[idx]

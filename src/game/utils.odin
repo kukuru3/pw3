@@ -1,7 +1,9 @@
 package game
 
+import "core:fmt"
 import "core:math"
 import "core:strconv"
+import krmath "krog:math"
 
 // COLOR UTILITIES
 //
@@ -31,4 +33,25 @@ process_color :: proc(decl: ColorDeclaration) -> Color {
 				}
 	}
 	return {}
+}
+
+
+printkey :: proc(key: $K/Key($T)) -> string {
+	id := "else"
+	when T == Node {
+		id = "node"
+	} else when T == Part {
+		id = "part"
+	} else when T == Unit {
+		id = "unit"
+	}
+	return fmt.tprint("[", id, ":", key.index, "-", key.gen, "]", sep = "")
+}
+
+printpose :: proc(p: Pose) -> string {
+	printintv :: proc(v: vec3) -> string {
+		return fmt.tprint(i32(v.x), i32(v.y), i32(v.z))
+	}
+	e := krmath.euler_from_quat(p.rotation)
+	return fmt.tprint("(", printintv(p.position), ")", "{", printintv(e), "}")
 }

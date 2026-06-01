@@ -1,5 +1,6 @@
 package game
 
+import "core:fmt"
 import "game:data"
 
 build_unit :: proc(declkey: data.RefUnitDecl) -> (result_unitkey: RefUnit, ok: bool) {
@@ -28,34 +29,44 @@ build_unit :: proc(declkey: data.RefUnitDecl) -> (result_unitkey: RefUnit, ok: b
 	create_nodes := decl.num_parts > 1
 
 	for i in 0 ..< decl.num_parts {
-		part_decl := decl.structure[i]
+		part_declaration := decl.structure[i]
 
-		part := Part {
+		created_part := Part {
 			index = u8(i),
 			unit  = unitkey,
 		}
 
-		partkey, partptr := xinsert(&repos.parts, part)
-		keys[i] = partkey
+		key_thispart, part := xinsert(&repos.parts, created_part)
+		keys[i] = key_thispart
 
-		append(&unitptr.structure.parts, partkey)
+		append(&unitptr.structure.parts, key_thispart)
 
 		if create_nodes {
-			transform_node_key := transform_create(&gamestate.transforms)
-			partptr.transform_node = transform_node_key
-			part_tn := resolve_dyn_forced(transform_node_key)
+			nodekey, node := transform_create(&gamestate.transforms)
+			part.key_transformnode = nodekey
+			node.local = Pose {
+				position = part_declaration.offset,
+				rotation = euler(part_declaration.euler),
+			}
 
-			part_tn.local = part_decl.base_offset
+			fmt.println("Part no. ", i, "has parent index ", part_declaration.parent_index)
 
-			if part_decl.parent_index >= 0 {
-				parent_part := resolve_dyn_forced(keys[part_decl.parent_index])
-				parent_transform_node_key := parent_part.transform_node
+			if part_declaration.parent_index >= 0 {
+				ptr_parent_part, ok := resolve_dyn(keys[part_declaration.parent_index])
+
+				fmt.println("This index has PARTKEY:", printkey(keys[part_declaration.parent_index]))
+
+				if ptr_parent_part == nil do panic("parent expected to exist")
+
+				parent_transform_node_key := ptr_parent_part.key_transformnode
 				if !is_zero_key(parent_transform_node_key) {
-					transform_reparent(&gamestate.transforms, partptr.transform_node, parent_transform_node_key, .KeepLocalTransform)
+					fmt.println("parent transform exists at NODEKEY:", printkey(parent_transform_node_key))
+					transform_reparent(&gamestate.transforms, part.key_transformnode, parent_transform_node_key, .KeepLocalTransform)
+				} else {
+					fmt.println("parent transform does not exist at specified key", printkey(parent_transform_node_key))
 				}
 			}
 		}
-
 	}
 
 	return unitkey, true

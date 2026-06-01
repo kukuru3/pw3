@@ -15,9 +15,9 @@ render_all :: proc() {
 
 	rl.BeginMode3D(rl_cam)
 	_render_units()
-
-
 	rl.EndMode3D()
+
+	_render_screenspace()
 
 	f0 :: proc(v: [3]f32) -> cstring {
 		return fmt.ctprintf("(%f %f %f)", v.x, v.y, v.z)
@@ -42,29 +42,68 @@ _render_units :: proc() {
 	for p in game.repos.parts.values {
 		_draw_part(p)
 	}
+
+
+}
+
+@(private)
+_render_screenspace :: proc() {
+	for &unit in game.repos.units.values {
+		scr_pos := rl.GetWorldToScreen(unit.pose.position, rl_cam)
+		bp: ^data.UnitDeclaration = data.resolve_decl(unit.blueprint)
+		r := str_get(bp.name)
+		rl.DrawText(fmt.ctprint(r), i32(scr_pos.x), i32(scr_pos.y), 16, rl.YELLOW)
+
+	}
+
+	for &part, idx in game.repos.parts.values {
+		if !game.is_zero_key(part.key_transformnode) {
+			unit := game.resolve_dyn_forced(part.unit)
+			node := game.resolve_dyn_forced(part.key_transformnode)
+			decl := game.get_partdecl(unit, int(part.index))
+			bp := data.resolve_decl(unit.blueprint)
+			r := str_get(bp.name)
+			cstr := fmt.ctprint(r, "[", part.index, "]")
+			scr_pos := rl.GetWorldToScreen(node.world.position, rl_cam)
+			rl.DrawText(cstr, i32(scr_pos.x), i32(scr_pos.y), 10, rl.BROWN)
+		}
+	}
 }
 
 _draw_part :: proc(part: game.Part) {
-	has_nodes := !game.is_zero_key(part.transform_node)
+	has_nodes := !game.is_zero_key(part.key_transformnode)
 	unit := game.resolve_dyn_forced(part.unit)
 	pose: game.Pose = unit.pose
 
+	unitname := str_get(data.resolve_decl(unit.blueprint).name)
+
+	_circle3d(pose.position, {0, 1, 0}, 1, rl.RED)
+
 	if has_nodes {
-		pose = game.transform_getworldpose(game.gamestate.transforms, part.transform_node)
+		pose = game.transform_getworldpose(game.gamestate.transforms, part.key_transformnode)
+		node := game.resolve_dyn_forced(part.key_transformnode)
+		// fmt.println(
+		// 	"Draw part ",
+		// 	unitname,
+		// 	"[",
+		// 	part.index,
+		// 	"], at local",
+		// 	node.local.position,
+		// 	"/",
+		// 	krmath.euler_from_quat(node.local.rotation),
+		// 	"and world",
+		// 	node.world.position,
+		// 	"/",
+		// 	krmath.euler_from_quat(node.world.rotation),
+		// )
 	}
 
 	f := game.resolve_dyn_forced(unit.faction)
-
-
 	bp := data.resolve_decl(unit.blueprint)
 
 	decl := bp.structure[part.index]
 	#partial switch decl.graphics {
 		case .Circle: {
-					// up := krmath.mul(game.vec3{0, 1, 0}, pose.rotation)
-					// fmt.println(pose.rotation, up)
-					// rl.DrawCircle3D(pose.position, decl.sizes[0], {0, 0, 1}, game.gamestate.time.gametime * 1000, f.primary_color)
-					//
 					_circle3d(pose.position, mul(vec3{0, 1, 0}, pose.rotation), decl.sizes[0], f.primary_color)
 				}
 		case .FilledTriangle: {

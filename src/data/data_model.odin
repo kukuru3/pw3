@@ -40,7 +40,6 @@ init_datamodel_memory :: proc() {
 
 	kmem.init_protected_block(&pinned_memory)
 	kmem.init_protected_block(&string_vault)
-
 	memory_initialized = true
 
 	rules.units = make([dynamic]UnitDeclaration, 0, 20, pinned_memory.alloc)
@@ -53,6 +52,14 @@ release_pinned_memory :: proc() {
 	// do we unfreeze the string vault? No, it is the children who are wrong!
 }
 
+pin_declaration_memory :: proc() {
+	kmem.freeze_block(&pinned_memory)
+}
+
+unpin_declarations :: proc() {
+	kmem.unfreeze_block(&pinned_memory)
+}
+
 // "interns" a string, deduping it and obtaining a reference into the string vault
 str_put :: proc(str: string) -> kmem.RefStr {
 	return kmem.internstr_put(str, &vaults.strings)
@@ -62,14 +69,6 @@ str_put :: proc(str: string) -> kmem.RefStr {
 // string vault is long-lived, so this string will persist between frames.
 str_get :: proc(key: kmem.RefStr) -> string {
 	return kmem.internstr_getvalue(key, &vaults.strings)
-}
-
-freeze_declarations :: proc() {
-	kmem.freeze_block(&pinned_memory)
-}
-
-unfreeze_declarations :: proc() {
-	kmem.unfreeze_block(&pinned_memory)
 }
 
 // receives a declaration object and inserts it into the appropriate rules pinned array

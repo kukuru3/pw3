@@ -13,12 +13,13 @@ gamestate: struct {
 	world_faction: Key(Faction),
 }
 
-repos: struct {
+GameRepos :: struct {
 	units:      Pool(Unit),
 	parts:      Pool(Part),
 	factions:   Pool(Faction),
 	transforms: Pool(Node),
 }
+repos: GameRepos
 
 init_mission_state :: proc() {
 	genmap.init(&repos.units)

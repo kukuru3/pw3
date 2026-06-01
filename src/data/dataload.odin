@@ -3,38 +3,34 @@ package game_data
 import "base:runtime"
 import "core:encoding/json"
 import "core:os"
-import kmem "krog:mem"
-unmarshal_refstr :: proc(p: ^json.Parser, v: any) -> json.Unmarshal_Error {
-	obj_val, obj_err := json.parse_value(p)
-	defer json.destroy_value(obj_val)
 
-	if obj_err != nil do return obj_err
-	str, ok := obj_val.(string)
-	if !ok do return .Invalid_Data
-
-	handle := str_put(str)
-	(^kmem.RefStr)(v.data)^ = handle
-
-	json.advance_token(p)
-
-	return nil
+deserialize_rules_layer_from_disk :: proc() {
+	prepare_parser()
+	load_all_unit_declarations()
 }
 
-load_units :: proc() {
-	file := os.read_entire_file("content/units.mjson", context.temp_allocator) or_else panic("failed to read")
-	json.set_user_unmarshalers(new(map[typeid]json.User_Unmarshaler))
-	json.register_user_unmarshaler(kmem.RefStr, unmarshal_refstr)
+@(private)
+load_all_unit_declarations :: proc() {
+	all_parsed_units := make([dynamic]UnitDeclaration, 0, 20, context.temp_allocator)
+	append(&all_parsed_units, ..parse_units("content/units.mjson"))
+
+	for parsed_decl in all_parsed_units {
+		if validate_udecl(parsed_decl) {
+			append(&rules.units, parsed_decl)
+		}
+	}
+}
+
+@(private)
+parse_units :: proc(filename: string) -> []UnitDeclaration {
+	file := os.read_entire_file(filename, context.temp_allocator) or_else panic("failed to read")
+
+	units := make([dynamic]UnitDeclaration, 0, 20, context.temp_allocator)
+
 	jsonstr := string(file) // loading directly into pinned memory like madmen:
-	json.unmarshal(file, &rules.units, json.Specification.MJSON)
+	json.unmarshal(file, &units, json.Specification.MJSON)
 
-	// parsed_units := make([dynamic]UnitDeclaration, 0, 20, context.temp_allocator)
-	// json.unmarshal(file, &parsed_units, json.Specification.MJSON)
-
-	// for parsed_decl in parsed_units {
-	// 	if validate_udecl(parsed_decl) {
-	// 		append(&rules.units.data, parsed_decl) // copies the object - crucial that the object has no pointers, strings etc.
-	// 	}
-	// }
+	return units[:]
 }
 
 @(private = "file")

@@ -30,18 +30,19 @@ transform_initsystem :: proc(sys: ^TransformSystem) {
 	gamestate.transforms.update_order = make([dynamic]Key(Node), 0, 100, context.allocator)
 
 	root := Node {
+		local  = pose_identity,
+		world  = pose_identity,
 		depth  = 0,
 		dirty  = false,
 		parent = {},
-		local  = {},
-		world  = {},
 	}
+
 	key, _ := xinsert(&repos.transforms, root)
 	append(&sys.update_order, key)
 	sys.root = key
 }
 
-transform_create :: proc(sys: ^TransformSystem, parent: Maybe(Key(Node)) = nil) -> RefTransform {
+transform_create :: proc(sys: ^TransformSystem, parent: Maybe(Key(Node)) = nil) -> (key: RefTransform, ptr: ^Node) {
 	node := Node {
 		local  = pose_identity,
 		world  = pose_identity,
@@ -50,11 +51,11 @@ transform_create :: proc(sys: ^TransformSystem, parent: Maybe(Key(Node)) = nil) 
 		parent = parent.? or_else sys.root,
 	}
 
-	key, _ := xinsert(&repos.transforms, node)
+	key, ptr = xinsert(&repos.transforms, node)
 	append(&sys.update_order, key)
 
-	fmt.println("Created new transform, key=", key, "parent=", node.parent)
-	return key
+	fmt.println("Created new transform, key=", printkey(key), "parent=", printkey(node.parent))
+	return
 }
 
 transform_destroy :: proc(sys: ^TransformSystem, ref: RefTransform, method: DestroyMethod = .UnparentChildren) -> (count: int) {
@@ -157,7 +158,9 @@ transform_propagate :: proc(sys: ^TransformSystem) {
 			parent, ok := resolve_dyn(node.parent)
 			if parent != nil {
 				if node.dirty || parent.dirty {
+					fmt.println("Updating world pose of node ", printkey(ref), " (parent is", printkey(node.parent), ")")
 					node.world = km.mul(parent.world, node.local)
+					fmt.println(printpose(node.world), "=", printpose(parent.world), " x ", printpose(node.local))
 					node.dirty = true // trick; children will be visited next, and they will see this flag.
 					is_local = false
 				}

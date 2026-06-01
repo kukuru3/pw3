@@ -1,11 +1,7 @@
 package game
 import "game:data"
 
-init_all :: proc() {
-	hardcode_blueprints()
-	data.load_units()
-	data.freeze_declarations() // we do not freeze the string vault just yet
-
+init_mission :: proc() {
 	populate_factions()
 	transform_initsystem(&gamestate.transforms)
 	generate_starting_units()
@@ -38,17 +34,9 @@ find_blueprint :: proc(name: string) -> ^data.UnitDeclaration {
 }
 
 @(private = "file")
-hardcode_blueprints :: proc() {
-	decl := data.create_unit_decl("Testing")
-	part := data.append_part(decl, "SpinnyThingie", 0)
-}
-
-@(private = "file")
 generate_starting_units :: proc() {
-	spawn("Testing", {}, repos.factions.refs[1])
-	spawn("Testing", {30, 0, 0}, repos.factions.refs[2])
-	spawn("Testing", {0, 0, 20}, repos.factions.refs[2])
-	spawn("Testing", {0, 20, 0}, repos.factions.refs[0])
+	u := spawn("Testing", {5, 0, 0}, repos.factions.refs[1])
+	u.pose.rotation = euler({0, 45, 0})
 }
 
 // in the future, we may want to disambiguate between mid-mission instantiation and on-startup instantiation

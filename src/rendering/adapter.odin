@@ -1,7 +1,7 @@
 package rendering
 
+import "game:data"
 import km "krog:math"
-
 // adapter layer : here we declare stuff we need from other packages
 Color :: km.Color
 Pose :: km.Pose
@@ -11,3 +11,5 @@ vec3 :: km.Pos
 mul :: km.mul
 
 // pose_identity: Pose
+
+str_get :: data.str_get

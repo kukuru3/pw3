@@ -1,11 +1,12 @@
 package game
 
+import "game:data"
 // @(private = "file")
 get_transformnode_uptr :: proc(unit: ^Unit, idx: int) -> ^Node {
-	pkey := unit.structure.parts[idx]
-	pref, ok := resolve_dyn(pkey)
+	key_part := unit.structure.parts[idx]
+	ptr_part, ok := resolve_dyn(key_part)
 	if !ok do return nil
-	return resolve_dyn(pref.transform_node) or_else nil
+	return resolve_dyn(ptr_part.key_transformnode) or_else nil
 }
 
 @(private = "file")
@@ -21,4 +22,7 @@ get_transformnode :: proc {
 	get_transformnode_ukey,
 }
 
+get_partdecl :: proc(unit: ^Unit, idx: int) -> ^data.PartDeclaration {
+	return &data.resolve_decl(unit.blueprint).structure[idx]
+}
 //

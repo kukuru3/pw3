@@ -20,10 +20,12 @@ main :: proc() {
 	rl.SetTargetFPS(60)
 
 	data.init_datamodel_memory()
-	game.init_all()
+	data.deserialize_rules_layer_from_disk()
 
-	// decls := gameio.load_units(context.allocator)
+	data.pin_declaration_memory()
+	defer data.release_pinned_memory()
 
+	game.init_mission()
 	defer game.cleanup_all()
 
 	rendering.camera_init(&rendering.camera)

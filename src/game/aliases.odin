@@ -18,6 +18,8 @@ Pose :: km.Pose
 Rot :: km.Rot
 vec3 :: km.Pos
 
+euler :: km.euler
+
 pose_identity: Pose
 
 RefUnitDecl :: data.RefUnitDecl
