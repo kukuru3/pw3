@@ -1,5 +1,6 @@
 package game
 
+import "core:container/small_array"
 // "Declarations" are like rules. These are classes that are loaded once, on app startup (or before game load as needed)
 // and these live in their own repositories
 MAX_PARTS :: 5
@@ -8,11 +9,12 @@ NUM_RESOURCES :: 2
 ResourcePool :: distinct [NUM_RESOURCES]i32
 
 UnitDeclaration :: struct {
-	name:         string,
+	name:         RefStr,
 	caps:         struct {
 		max_hp: Maybe(i32),
 	},
 	structure:    [MAX_PARTS]PartDeclaration,
+	structure2:   small_array.Small_Array(MAX_PARTS, PartDeclaration),
 	num_parts:    int,
 	behavior:     struct {
 		capabilities: bit_set[enum {
@@ -65,13 +67,13 @@ PartDeclaration :: struct {
 
 create_unit_decl :: proc(name: string) -> ^UnitDeclaration {
 	decl := UnitDeclaration {
-		name = name,
+		name = str_put(name),
 		caps = {max_hp = 100},
 		num_parts = 1,
 	}
 
 	decl.structure[0] = PartDeclaration {
-		name         = "Root",
+		name         = str_put("Root"),
 		base_offset  = {},
 		parent_index = -1,
 		graphics     = .Triangle,
@@ -87,7 +89,7 @@ append_part :: proc(blueprint: ^UnitDeclaration, name: string, index_of_parent: 
 	idx := blueprint.num_parts
 	blueprint.num_parts += 1
 	blueprint.structure[idx] = PartDeclaration {
-		name         = name,
+		name         = str_put(name),
 		base_offset  = {},
 		parent_index = int(index_of_parent),
 	}

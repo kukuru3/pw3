@@ -50,7 +50,7 @@ rules: struct {
 }
 
 vaults: struct {
-	strings: PinnedList(u8),
+	strings: PinnedList(u8), // just give me a growing arena blob of bytes, what can possibly go wrong?
 }
 
 repos: struct {
@@ -69,6 +69,7 @@ init_datamodel_memory :: proc() {
 	memory_initialized = true
 
 	rules.units = create_dynamic_array_in_pinned_memory(UnitDeclaration)
+
 	vaults.strings = PinnedList(u8){}
 	vaults.strings.data = make([dynamic]u8, 0, 1024 * 1024, string_vault.alloc)
 
@@ -76,6 +77,18 @@ init_datamodel_memory :: proc() {
 	genmap.init(&repos.parts)
 	genmap.init(&repos.factions)
 	genmap.init(&repos.transforms)
+}
+
+release_all_datamodel_memory :: proc() {
+	ensure(memory_initialized, "Cannot release as memory not yet initialized")
+	mem.teardown_protected_block(&pinned_memory)
+
+	// do we unfreeze the string vault? No, it is the children who are wrong!
+
+	genmap.destroy(&repos.units)
+	genmap.destroy(&repos.parts)
+	genmap.destroy(&repos.factions)
+	genmap.destroy(&repos.transforms)
 }
 
 // when working with strings in pinned memory, you probably want to put them here.
@@ -100,10 +113,6 @@ unfreeze_declarations :: proc() {
 	mem.unfreeze_block(&pinned_memory)
 }
 
-release_all_datamodel_memory :: proc() {
-	ensure(memory_initialized, "Cannot release as memory not yet initialized")
-	mem.teardown_protected_block(&pinned_memory)
-}
 
 // receives a declaration object and inserts it into the appropriate rules pinned array
 register_decl :: proc(item: $T) -> (key: DataKey(T), ptr: ^T) {

@@ -38,23 +38,6 @@ render_all :: proc() {
 
 @(private = "file")
 _render_units :: proc() {
-
-	// every unit root part inherits the unit's world position and rotation
-	for &u in game.repos.units.values {
-    
-    n := len(u.structure.parts)
-    
-
-		// u.structure.parts[0].transform_node.world = u.pose
-		assert(n > 0, "Unit without at least one part not allowed")
-    game.get_transformnode(&u, 0).world = u.pose
-    
-    // q.world = u.pose
-    // game.get_transformnode(&u, 0) = u.pose
-//		p := game.resolve_dyn(u.structure.parts[0]) or_continue
-//		game.resolve_dyn_forced(p.transform_node).world = u.pose
-	}
-
 	for p in game.repos.parts.values {
 		_draw_part(p)
 	}

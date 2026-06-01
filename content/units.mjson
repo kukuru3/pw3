@@ -2,9 +2,10 @@
   name: "Triangle"
   caps: { max_hp: 100 }
 
-  num_parts: 1
+  num_parts: 2
   structure: [
-   { name: "Base", sizes: [3,0,0,0], graphics: Circle }
+    { name: "Triangle Base Part", sizes: [3,1.2,0.3,0], graphics: Triangle, parent_index: -1 },
+    { name: "Triangle Circle", sizes: [2], graphics: Circle, parent_index: 0 }, 
   ]
   behavior: {
     capabilities: 0

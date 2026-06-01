@@ -6,6 +6,7 @@ import krui "krog:ui"
 import dbg "game:debug"
 import "game:game"
 import "game:rendering"
+// import gameio "game:io"
 
 // import "game:devtools"
 
@@ -21,6 +22,8 @@ main :: proc() {
 
 	game.init_all()
 
+	// decls := gameio.load_units(context.allocator)
+
 	defer game.cleanup_all()
 
 	rendering.camera_init(&rendering.camera)
@@ -32,7 +35,6 @@ main :: proc() {
 
 	accumulator: f32 = 0
 	time := &game.gamestate.time
-
 
 	for !rl.WindowShouldClose() {
 		frame_time := rl.GetFrameTime()

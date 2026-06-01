@@ -6,7 +6,7 @@ local dap = require("dap")
 
 local root = vim.fn.fnamemodify(vim.fn.expand("<sfile>:p"), ":h")
 
-vim.print('cwd ' .. vim.fn.getcwd())
+-- vim.print('cwd ' .. vim.fn.getcwd())
 
 return {
   {
@@ -17,12 +17,12 @@ return {
     program = function()
       local exe = build.build({
         dir = "src/run",
-        out = ".crunched/bin/omicron-dbg.bin",
+        out = ".crunched/bin/pw3-dbg.bin",
         collections = {
           krog = "lib/krog",
           game = "src"
         },
-        extra = { "-o:none" }, --implicit with debugs
+        -- extra = { "-o:minimal", "-microarch:native" }, --implicit with debugs
       })
       return exe or dap.ABORT
     end

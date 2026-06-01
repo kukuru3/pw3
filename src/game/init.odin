@@ -1,9 +1,12 @@
 package game
 
 init_all :: proc() {
-  init_datamodel_memory()
+	init_datamodel_memory()
 	hardcode_blueprints()
-  freeze_declarations()
+
+	load_units()
+
+	freeze_declarations() // we do not freeze the string vault just yet
 
 	populate_factions()
 	transform_initsystem(&gamestate.transforms)
@@ -30,7 +33,7 @@ create_faction :: proc(name: string, cdecl: ColorDeclaration) -> RefFaction {
 @(private = "file")
 find_blueprint :: proc(name: string) -> ^UnitDeclaration {
 	for &k, idx in rules.units.data {
-		if k.name == name do return &k
+		if str_get(k.name) == name do return &k
 	}
 	return nil
 }
