@@ -1,7 +1,5 @@
 package game_data
 
-import "core:container/small_array"
-import km "krog:math"
 import kmem "krog:mem"
 
 RefStr :: kmem.RefStr
@@ -24,6 +22,8 @@ UnitDeclaration :: struct {
 	num_parts:    int,
 	behavior:     struct {
 		capabilities: bit_set[enum {
+			Civilian,
+			Harvester,
 			Automated,
 			Sentinel,
 			RotateBeforeMoving,

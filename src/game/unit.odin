@@ -25,11 +25,7 @@ Unit :: struct {
 		}],
 		selected: bool,
 	},
-	tags:        bit_set[enum {
-		Civilian,
-		Harvester,
-		HarvestDropoff,
-	}],
+	commands:    struct{},
 	motor:       Motor, // this is a union and CAN INTENTIONALLY BE NIL
 
 	// xp : Maybe(ExtXP)

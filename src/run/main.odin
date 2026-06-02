@@ -22,7 +22,7 @@ main :: proc() {
 	data.init_datamodel_memory()
 	data.deserialize_rules_layer_from_disk()
 
-	data.pin_declaration_memory()
+	data.pin_declaration_memory() // from this moment forward, you can access declarations via pointer without fear you will accidentally modify them
 	defer data.release_pinned_memory()
 
 	game.init_mission()

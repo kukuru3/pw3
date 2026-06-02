@@ -1,20 +1,22 @@
-package game 
+package game
 
 TankMotor :: struct {
-   
+	current_speed: f32,
 }
 
 
 Motor :: union {
-  TankMotor,
-  //AirplaneMotor,
-  //CopterMotor
+	TankMotor,
+	//AirplaneMotor,
+	//CopterMotor
 }
 
 
-process_motor :: proc(unit: ^Unit)  {
-  motor := &unit.motor
-  switch m in motor {
-    case TankMotor: { } 
-  }
+process_motor :: proc(unit: ^Unit) {
+	motor := &unit.motor
+	switch m in motor {
+		case TankMotor: {
+
+				}
+	}
 }

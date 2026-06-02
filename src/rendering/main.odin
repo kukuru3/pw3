@@ -48,26 +48,25 @@ _render_units :: proc() {
 
 @(private)
 _render_screenspace :: proc() {
-	for &unit in game.repos.units.values {
-		scr_pos := rl.GetWorldToScreen(unit.pose.position, rl_cam)
-		bp: ^data.UnitDeclaration = data.resolve_decl(unit.blueprint)
-		r := str_get(bp.name)
-		rl.DrawText(fmt.ctprint(r), i32(scr_pos.x), i32(scr_pos.y), 16, rl.YELLOW)
+	// for &unit in game.repos.units.values {
+	// 	scr_pos := rl.GetWorldToScreen(unit.pose.position, rl_cam)
+	// 	bp: ^data.UnitDeclaration = data.resolve_decl(unit.blueprint)
+	// 	r := str_get(bp.name)
+	// 	rl.DrawText(fmt.ctprint(r), i32(scr_pos.x), i32(scr_pos.y), 16, rl.YELLOW)
+	// }
 
-	}
-
-	for &part, idx in game.repos.parts.values {
-		if !game.is_zero_key(part.key_transformnode) {
-			unit := game.resolve_dyn_forced(part.unit)
-			node := game.resolve_dyn_forced(part.key_transformnode)
-			decl := game.get_partdecl(unit, int(part.index))
-			bp := data.resolve_decl(unit.blueprint)
-			r := str_get(bp.name)
-			cstr := fmt.ctprint(r, "[", part.index, "]")
-			scr_pos := rl.GetWorldToScreen(node.world.position, rl_cam)
-			rl.DrawText(cstr, i32(scr_pos.x), i32(scr_pos.y), 10, rl.BROWN)
-		}
-	}
+	// for &part, idx in game.repos.parts.values {
+	// 	if !game.is_zero_key(part.key_transformnode) {
+	// 		unit := game.resolve_dyn_forced(part.unit)
+	// 		node := game.resolve_dyn_forced(part.key_transformnode)
+	// 		decl := game.get_partdecl(unit, int(part.index))
+	// 		bp := data.resolve_decl(unit.blueprint)
+	// 		r := str_get(bp.name)
+	// 		cstr := fmt.ctprint(r, "[", part.index, "]")
+	// 		scr_pos := rl.GetWorldToScreen(node.world.position, rl_cam)
+	// 		rl.DrawText(cstr, i32(scr_pos.x), i32(scr_pos.y), 10, rl.BROWN)
+	// 	}
+	// }
 }
 
 _draw_part :: proc(part: game.Part) {
