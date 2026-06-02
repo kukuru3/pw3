@@ -30,7 +30,8 @@ main :: proc() {
 
 	rendering.camera_init(&rendering.camera)
 
-	_ = krui.load_font("content/unifont.otf", 32, "unifont")
+	font := krui.load_font("content/unifont.otf", 32, "unifont")
+	rl.GuiSetFont(font)
 
 	ACCUMULATOR_MAX :: 0.33
 	FIXED_DT :: 1.0 / 60

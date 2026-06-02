@@ -1,6 +1,8 @@
 package game
 
+import "game:data"
 import "krog:genmap"
+import km "krog:math"
 
 
 game_tick :: proc() { 	// entire game logic on a fixed loop
@@ -14,24 +16,21 @@ game_tick :: proc() { 	// entire game logic on a fixed loop
 	}
 	genmap.remove_where(&repos.units, fit_for_removal)
 
-	// every unit root part inherits the unit's world position and rotation.
-	// this should be done before propagation
-	for &u in repos.units.values {
-		n := len(u.structure.parts)
-		if n > 1 {
-			nd0 := get_transformnode(&u, 0)
+	for &u in repos.units.values do propagate_transform(&u)
+}
 
-			nd0.local = u.pose // the node is childed to world root
-		}
+propagate_transform :: proc(unit: ^Unit) {
+	decl := data.resolve_decl(unit.blueprint)
+	for i in 0 ..< decl.num_parts {
+		part := resolve_dyn_forced(unit.structure.parts[i])
+		pi := decl.structure[i].parent_index
+		parent_worldpose := unit.pose if pi < 0 else resolve_dyn_forced(unit.structure.parts[pi]).worldpose
+		part.worldpose = km.mul(parent_worldpose, part.localpose)
 	}
-
-	transform_propagate(&gamestate.transforms)
 }
 
 tick_unit :: proc(unit: ^Unit) {
 	unit.bookkeeping.age += 1
-
 	val, ok := unit.health.?
 	if ok && val.current_hp <= 0 do unit.bookkeeping.time_dead += 1
-
 }

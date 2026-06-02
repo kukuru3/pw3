@@ -70,32 +70,12 @@ _render_screenspace :: proc() {
 }
 
 _draw_part :: proc(part: game.Part) {
-	has_nodes := !game.is_zero_key(part.key_transformnode)
 	unit := game.resolve_dyn_forced(part.unit)
-	pose: game.Pose = unit.pose
+	p := part.worldpose
 
 	unitname := str_get(data.resolve_decl(unit.blueprint).name)
 
-	_circle3d(pose.position, {0, 1, 0}, 1, rl.RED)
-
-	if has_nodes {
-		pose = game.transform_getworldpose(game.gamestate.transforms, part.key_transformnode)
-		node := game.resolve_dyn_forced(part.key_transformnode)
-		// fmt.println(
-		// 	"Draw part ",
-		// 	unitname,
-		// 	"[",
-		// 	part.index,
-		// 	"], at local",
-		// 	node.local.position,
-		// 	"/",
-		// 	krmath.euler_from_quat(node.local.rotation),
-		// 	"and world",
-		// 	node.world.position,
-		// 	"/",
-		// 	krmath.euler_from_quat(node.world.rotation),
-		// )
-	}
+	_circle3d(p.position, {0, 1, 0}, 1, rl.RED)
 
 	f := game.resolve_dyn_forced(unit.faction)
 	bp := data.resolve_decl(unit.blueprint)
@@ -103,14 +83,14 @@ _draw_part :: proc(part: game.Part) {
 	decl := bp.structure[part.index]
 	#partial switch decl.graphics {
 		case .Circle: {
-					_circle3d(pose.position, mul(vec3{0, 1, 0}, pose.rotation), decl.sizes[0], f.primary_color)
+					_circle3d(p.position, mul(vec3{0, 1, 0}, p.rotation), decl.sizes[0], f.primary_color)
 				}
 		case .FilledTriangle: {
-					_draw_tri_filled(pose, decl.sizes[0], decl.sizes[1], decl.sizes[2], f.primary_color)
+					_draw_tri_filled(p, decl.sizes[0], decl.sizes[1], decl.sizes[2], f.primary_color)
 				}
 
 		case .Triangle: {
-					_draw_tri_hollow(pose, decl.sizes[0], decl.sizes[1], decl.sizes[2], f.primary_color)
+					_draw_tri_hollow(p, decl.sizes[0], decl.sizes[1], decl.sizes[2], f.primary_color)
 				}
 	}
 }

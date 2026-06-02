@@ -38,9 +38,10 @@ process_color :: proc(decl: ColorDeclaration) -> Color {
 
 printkey :: proc(key: $K/Key($T)) -> string {
 	id := "else"
-	when T == Node {
-		id = "node"
-	} else when T == Part {
+	// when T == Node {
+	// 	id = "node"
+	// } else
+	when T == Part {
 		id = "part"
 	} else when T == Unit {
 		id = "unit"

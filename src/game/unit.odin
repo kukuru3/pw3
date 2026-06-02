@@ -6,7 +6,7 @@ Unit :: struct {
 	faction:     RefFaction, // which faction we belong to?
 	pose:        Pose,
 	structure:   UnitStructure, // part instances and their parenting hierarchy
-	transform:   Maybe(Key(Node)),
+	// transform:   Maybe(Key(Node)),
 
 	// optional systems:
 	health:      Maybe(ExtHealth),
@@ -48,9 +48,11 @@ Unit :: struct {
 }
 
 Part :: struct {
-	unit:              Key(Unit),
-	key_transformnode: RefTransform, // transform_node CAN BE NULL. This means that the unit has only 1 part.
-	index:             u8,
+	unit:      Key(Unit),
+	// key_transformnode: RefTransform, // transform_node CAN BE NULL. This means that the unit has only 1 part.
+	index:     u8,
+	localpose: Pose,
+	worldpose: Pose,
 }
 
 UnitStructure :: struct {
