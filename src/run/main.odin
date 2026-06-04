@@ -13,6 +13,8 @@ import "game:ui"
 
 import rl "vendor:raylib"
 
+READ_DATA_FROM_CONTENT_BINARY_FILES :: false
+
 main :: proc() {
 	context.allocator, context.temp_allocator = krdebug.create_tracker_allocators()
 
@@ -23,10 +25,12 @@ main :: proc() {
 
 	rl.SetTargetFPS(60)
 
-	// data.init_datamodel_memory()
-	// data.deserialize_rules_layer_from_disk()
-	//
-	devtools.unpack_rules()
+	when READ_DATA_FROM_CONTENT_BINARY_FILES {
+		devtools.unpack_rules()
+	} else {
+		data.init_datamodel_memory()
+		data.deserialize_rules_layer_from_disk()
+	}
 
 	data.pin_declaration_memory() // from this moment forward, you can access declarations via pointer without fear you will accidentally modify them
 	defer data.release_pinned_memory()
