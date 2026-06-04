@@ -4,7 +4,8 @@ import "core:fmt"
 import "core:math"
 import "core:math/linalg"
 import "game:data"
-import "game:game"
+import "game:mission"
+
 import krmath "krog:math"
 import rl "vendor:raylib"
 import rlgl "vendor:raylib/rlgl"
@@ -25,54 +26,31 @@ render_all :: proc() {
 
 	diag := fmt.ctprint(
 		"cam",
-		// camera.phi,
-		// camera.theta,
-		// camera.distance,
-		// f0(camera.target),
 		f0(rl_cam.position),
 		f0(rl_cam.target),
 		f0(rl_cam.up),
 	)
 	rl.DrawText(diag, 20, 200, 16, rl.GREEN)
-	// logic sets dirty flags
 }
 
 @(private = "file")
 _render_units :: proc() {
-	for p in game.repos.parts.values {
+	for p in mission.repos.parts.values {
 		_draw_part(p)
 	}
 }
 
 @(private)
 _render_screenspace :: proc() {
-	// for &unit in game.repos.units.values {
-	// 	scr_pos := rl.GetWorldToScreen(unit.pose.position, rl_cam)
-	// 	bp: ^data.UnitDeclaration = data.resolve_decl(unit.blueprint)
-	// 	r := str_get(bp.name)
-	// 	rl.DrawText(fmt.ctprint(r), i32(scr_pos.x), i32(scr_pos.y), 16, rl.YELLOW)
-	// }
-
-	// for &part, idx in game.repos.parts.values {
-	// 	if !game.is_zero_key(part.key_transformnode) {
-	// 		unit := game.resolve_dyn_forced(part.unit)
-	// 		node := game.resolve_dyn_forced(part.key_transformnode)
-	// 		decl := game.get_partdecl(unit, int(part.index))
-	// 		bp := data.resolve_decl(unit.blueprint)
-	// 		r := str_get(bp.name)
-	// 		cstr := fmt.ctprint(r, "[", part.index, "]")
-	// 		scr_pos := rl.GetWorldToScreen(node.world.position, rl_cam)
-	// 		rl.DrawText(cstr, i32(scr_pos.x), i32(scr_pos.y), 10, rl.BROWN)
-	// 	}
-	// }
+	// render stuff in screenspace (including all the text)
 }
 
-_draw_part :: proc(part: game.Part) {
-	unit := game.resolve_dyn_forced(part.unit)
+_draw_part :: proc(part: mission.Part) {
+	unit := mission.resolve_dyn_forced(part.unit)
 	p := part.worldpose
 
 	unitname := str_get(data.resolve_decl(unit.blueprint).name)
-	f := game.resolve_dyn_forced(unit.faction)
+	f := mission.resolve_dyn_forced(unit.faction)
 	bp := data.resolve_decl(unit.blueprint)
 
 	decl := bp.structure[part.index]
@@ -94,7 +72,6 @@ _draw_part :: proc(part: game.Part) {
 				}
 	}
 }
-
 
 _draw_rotor :: proc(pose: Pose, radius: f32, speed: f32, color: Color, blades: int) {
 

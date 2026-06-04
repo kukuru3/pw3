@@ -1,4 +1,4 @@
-package game
+package mission
 
 TankMotor :: struct {
 	current_speed: f32,

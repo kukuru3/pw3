@@ -1,4 +1,4 @@
-package game
+package mission
 
 import "krog:genmap"
 gamestate: struct {

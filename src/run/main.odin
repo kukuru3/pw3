@@ -4,7 +4,7 @@ import krdebug "krog:debug"
 import krui "krog:ui"
 
 import dbg "game:debug"
-import "game:game"
+import "game:mission"
 import "game:rendering"
 
 import "game:data"
@@ -26,8 +26,8 @@ main :: proc() {
 	data.pin_declaration_memory() // from this moment forward, you can access declarations via pointer without fear you will accidentally modify them
 	defer data.release_pinned_memory()
 
-	game.init_mission()
-	defer game.cleanup_all()
+	mission.init_mission()
+	defer mission.cleanup_all()
 
 	rendering.camera_init(&rendering.camera)
 
@@ -38,7 +38,7 @@ main :: proc() {
 	FIXED_DT :: 1.0 / 60
 
 	accumulator: f32 = 0
-	time := &game.gamestate.time
+	time := &mission.gamestate.time
 
 	for !rl.WindowShouldClose() {
 		frame_time := rl.GetFrameTime()
@@ -54,7 +54,7 @@ main :: proc() {
 			for accumulator > FIXED_DT {
 				accumulator -= FIXED_DT
 				time.tick += 1
-				game.game_tick()
+				mission.game_tick()
 			}
 			time.interp = accumulator / FIXED_DT
 		}

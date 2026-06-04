@@ -1,4 +1,4 @@
-package game
+package mission
 
 Orders :: struct {
 	target: Target,

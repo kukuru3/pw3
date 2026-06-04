@@ -1,4 +1,4 @@
-package game
+package mission
 
 import "core:fmt"
 import "game:data"

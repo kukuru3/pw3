@@ -1,4 +1,4 @@
-package game
+package mission
 
 Unit :: struct {
 	key:         Key(Unit), // own ref

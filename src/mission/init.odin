@@ -1,4 +1,4 @@
-package game
+package mission
 import "game:data"
 
 init_mission :: proc() {
