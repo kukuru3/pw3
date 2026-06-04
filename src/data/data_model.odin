@@ -26,14 +26,19 @@ memory_initialized: bool
 
 // =================================================
 // now the data model of the app
+//
 
-rules: struct {
+Rules :: struct {
 	units: [dynamic]UnitDeclaration,
 }
 
-vaults: struct {
+rules: Rules
+
+Vaults :: struct {
 	strings: [dynamic]u8, // just give me a growing arena blob of bytes, what can possibly go wrong?
 }
+
+vaults: Vaults
 
 init_datamodel_memory :: proc() {
 	ensure(!memory_initialized, "can't reinit memory")

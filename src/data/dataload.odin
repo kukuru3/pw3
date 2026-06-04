@@ -2,6 +2,7 @@ package game_data
 
 import "base:runtime"
 import "core:encoding/json"
+import "core:fmt"
 import "core:os"
 
 deserialize_rules_layer_from_disk :: proc() {
@@ -15,15 +16,14 @@ load_all_unit_declarations :: proc() {
 	append(&all_parsed_units, ..parse_units("content/units.mjson"))
 
 	for &parsed_decl in all_parsed_units {
-		if validate_udecl(parsed_decl) {
-			for i in 0 ..< MAX_PARTS {
-				if parsed_decl.structure[i].name == 0 {
-					parsed_decl.num_parts = i
-					break
-				}
+		if !validate_udecl(parsed_decl) {fmt.println("Failed to validate declaration", str_get(parsed_decl.name)); break}
+		for i in 0 ..< MAX_PARTS {
+			if parsed_decl.structure[i].name == 0 {
+				parsed_decl.num_parts = i
+				break
 			}
-			append(&rules.units, parsed_decl)
 		}
+		append(&rules.units, parsed_decl)
 	}
 }
 
@@ -41,7 +41,5 @@ parse_units :: proc(filename: string) -> []UnitDeclaration {
 
 @(private = "file")
 validate_udecl :: proc(ud: UnitDeclaration) -> bool {
-	if ud.num_parts < 1 do return false
-
 	return true
 }

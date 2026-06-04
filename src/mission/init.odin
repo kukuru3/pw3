@@ -3,7 +3,6 @@ import "game:data"
 
 init_mission :: proc() {
 	populate_factions()
-	// transform_initsystem(&gamestate.transforms)
 	generate_starting_units()
 	init_ui()
 }

@@ -1,7 +1,7 @@
 package devtools
 
 import "core:fmt"
-import "game:game"
+import game "game:mission"
 import "krog:genmap"
 import rl "vendor:raylib"
 

@@ -1,5 +1,6 @@
 package run
 
+import "game:devtools"
 import krdebug "krog:debug"
 import krui "krog:ui"
 
@@ -15,13 +16,17 @@ import rl "vendor:raylib"
 main :: proc() {
 	context.allocator, context.temp_allocator = krdebug.create_tracker_allocators()
 
+	// devtools._pack()
+
 	rl.InitWindow(800, 600, "Goranoids")
 	defer rl.CloseWindow()
 
 	rl.SetTargetFPS(60)
 
-	data.init_datamodel_memory()
-	data.deserialize_rules_layer_from_disk()
+	// data.init_datamodel_memory()
+	// data.deserialize_rules_layer_from_disk()
+	//
+	devtools.unpack_rules()
 
 	data.pin_declaration_memory() // from this moment forward, you can access declarations via pointer without fear you will accidentally modify them
 	defer data.release_pinned_memory()

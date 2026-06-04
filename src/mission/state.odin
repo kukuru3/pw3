@@ -24,20 +24,17 @@ init_mission_state :: proc() {
 	genmap.init(&repos.units)
 	genmap.init(&repos.parts)
 	genmap.init(&repos.factions)
-	// genmap.init(&repos.transforms)
 }
 
 teardown_mission_state :: proc() {
 	genmap.destroy(&repos.units)
 	genmap.destroy(&repos.parts)
 	genmap.destroy(&repos.factions)
-	// genmap.destroy(&repos.transforms)
 }
 
 RefUnit :: genmap.Key(Unit)
 RefPart :: genmap.Key(Part)
 RefFaction :: genmap.Key(Faction)
-// RefTransform :: genmap.Key(Node)
 
 // resolves a dynamic index based on its type T
 // dynamic data lives in repos
@@ -48,8 +45,6 @@ resolve_dyn :: proc(k: $K/genmap.Key($T)) -> (ptr: ^T, ok: bool) {
 		return xget(&repos.parts, k)
 	} else when T == Faction {
 		return xget(&repos.factions, k)
-		// } else when T == Node {
-		// 	return xget(&repos.transforms, k)
 	}
 	return nil, false
 }
