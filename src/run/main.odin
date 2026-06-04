@@ -8,6 +8,7 @@ import "game:game"
 import "game:rendering"
 
 import "game:data"
+import "game:ui"
 
 import rl "vendor:raylib"
 
@@ -42,6 +43,8 @@ main :: proc() {
 	for !rl.WindowShouldClose() {
 		frame_time := rl.GetFrameTime()
 		time.wallclock += frame_time
+
+		ui.process_frame()
 
 		// time accumulator
 		if !time.paused {

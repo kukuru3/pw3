@@ -42,8 +42,6 @@ _render_units :: proc() {
 	for p in game.repos.parts.values {
 		_draw_part(p)
 	}
-
-
 }
 
 @(private)
@@ -74,9 +72,6 @@ _draw_part :: proc(part: game.Part) {
 	p := part.worldpose
 
 	unitname := str_get(data.resolve_decl(unit.blueprint).name)
-
-	_circle3d(p.position, {0, 1, 0}, 1, rl.RED)
-
 	f := game.resolve_dyn_forced(unit.faction)
 	bp := data.resolve_decl(unit.blueprint)
 
@@ -88,11 +83,62 @@ _draw_part :: proc(part: game.Part) {
 		case .FilledTriangle: {
 					_draw_tri_filled(p, decl.sizes[0], decl.sizes[1], decl.sizes[2], f.primary_color)
 				}
-
 		case .Triangle: {
 					_draw_tri_hollow(p, decl.sizes[0], decl.sizes[1], decl.sizes[2], f.primary_color)
 				}
+		case .Rect: {
+					_draw_rect(p, decl.sizes[0], decl.sizes[1], f.primary_color)
+				}
+		case .Rotor: {
+					_draw_rotor(p, decl.sizes[0], decl.sizes[1], f.primary_color, 3)
+				}
 	}
+}
+
+
+_draw_rotor :: proc(pose: Pose, radius: f32, speed: f32, color: Color, blades: int) {
+
+	// v0 := mul(vec3{}, pose)
+	rlgl.Color4ub(color.r, color.g, color.b, color.a)
+
+	rlgl.Begin(rlgl.LINES)
+	for i in 0 ..< blades {
+		angle := f32(i) / f32(blades) * 180
+		rot := krmath.euler({0, angle, 0})
+		a := krmath.mul(vec3{0, 0, radius}, rot); a = mul(a, pose)
+		b := krmath.mul(vec3{0, 0, -radius}, rot); b = mul(b, pose)
+		// rlgl.Vertex3f(v0.x, v0.y, v0.z)
+		rlgl.Vertex3f(a.x, a.y, a.z)
+		rlgl.Vertex3f(b.x, b.y, b.z)
+	}
+	rlgl.End()
+}
+
+_draw_rect :: proc(pose: Pose, width: f32, height: f32, color: Color) {
+	half_width := width * 0.5
+	half_height := height * 0.5
+
+	v1 := mul(vec3{-half_width, 0, -half_height}, pose)
+	v2 := mul(vec3{half_width, 0, -half_height}, pose)
+	v3 := mul(vec3{half_width, 0, half_height}, pose)
+	v4 := mul(vec3{-half_width, 0, half_height}, pose)
+
+	rlgl.Begin(rlgl.LINES)
+	rlgl.Color4ub(color.r, color.g, color.b, color.a)
+
+	rlgl.Vertex3f(v1.x, v1.y, v1.z)
+	rlgl.Vertex3f(v2.x, v2.y, v2.z)
+
+	rlgl.Vertex3f(v2.x, v2.y, v2.z)
+	rlgl.Vertex3f(v3.x, v3.y, v3.z)
+
+	rlgl.Vertex3f(v3.x, v3.y, v3.z)
+	rlgl.Vertex3f(v4.x, v4.y, v4.z)
+
+	rlgl.Vertex3f(v4.x, v4.y, v4.z)
+	rlgl.Vertex3f(v1.x, v1.y, v1.z)
+
+	rlgl.End()
 }
 
 @(private)

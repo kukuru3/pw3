@@ -1,24 +1,14 @@
 [{
   name: "Triangle"
   caps: { max_hp: 100 }
-
-  num_parts: 2
+  num_parts: 1
   structure: [
-    { name: "Triangle Base Part", sizes: [3,1.2,0.3,0], graphics: Triangle, parent_index: -1 },
-    { name: "Triangle Circle", sizes: [2], graphics: Circle, parent_index: 0, offset: [0, 0, 5] },
+    { name: "Base", sizes: [2,3,0.3,0], graphics: Rect, parent_index: -1 },
+    { name: "Below", sizes: [2,3,0.3,0], graphics: Rect, parent_index: -1, offset: [0,-0.4,0] },
+    { name: "Turret", sizes: [0.8], graphics: Circle, parent_index: 0, offset: [0, 0, 0] },
+    { name: "Rotor", sizes: [4, 8], graphics: Rotor, parent_index: -1, offset: [0,0.3,0] }
   ]
-  behavior: {
-    capabilities: 0
-  }
-  movement: {
-    move_type: "Ground"
-    rotation_speed: 20
-    acceleration: 10
-    max_speed: 3
-  }
-  construction: {
-    cost:  [100, 10]
-    time: 10
-    requirements: 0
-  }
+  behavior: { }
+  movement: { move_type: "Ground", rotation_speed: 20, acceleration: 10, max_speed: 3 }
+  construction: {cost:  [100, 10], time: 10, requirements: 0 }
 }]

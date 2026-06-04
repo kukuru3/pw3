@@ -9,15 +9,14 @@ gamestate: struct {
 		interp:    f32,
 		paused:    bool,
 	},
-	// transforms:    TransformSystem,
 	world_faction: Key(Faction),
 }
+
 
 GameRepos :: struct {
 	units:    Pool(Unit),
 	parts:    Pool(Part),
 	factions: Pool(Faction),
-	// transforms: Pool(Node),
 }
 repos: GameRepos
 
@@ -63,3 +62,10 @@ resolve_dyn_forced :: proc(key: $K/genmap.Key($T)) -> ^T {
 is_zero_key :: proc(key: $K/genmap.Key($I)) -> bool {
 	return key.gen == 0 && key.index == 0
 }
+
+
+PlayerUIState :: struct {
+	selection: [dynamic]RefUnit,
+}
+
+player_ui_state: PlayerUIState

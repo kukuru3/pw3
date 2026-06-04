@@ -5,11 +5,15 @@ init_mission :: proc() {
 	populate_factions()
 	// transform_initsystem(&gamestate.transforms)
 	generate_starting_units()
+	init_ui()
+}
+
+init_ui :: proc() {
+	player_ui_state.selection = make([dynamic]RefUnit, 0, 50, context.allocator)
 }
 
 cleanup_all :: proc() {
 	data.release_pinned_memory()
-
 }
 
 @(private = "file")

@@ -4,9 +4,6 @@ import kmem "krog:mem"
 
 RefStr :: kmem.RefStr
 
-// "Declarations" are like rules. These are classes that are loaded once, on app startup (or before game load as needed)
-// and these live in their own repositories
-//
 MAX_PARTS :: 5
 NUM_RESOURCES :: 2
 

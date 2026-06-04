@@ -14,8 +14,14 @@ load_all_unit_declarations :: proc() {
 	all_parsed_units := make([dynamic]UnitDeclaration, 0, 20, context.temp_allocator)
 	append(&all_parsed_units, ..parse_units("content/units.mjson"))
 
-	for parsed_decl in all_parsed_units {
+	for &parsed_decl in all_parsed_units {
 		if validate_udecl(parsed_decl) {
+			for i in 0 ..< MAX_PARTS {
+				if parsed_decl.structure[i].name == 0 {
+					parsed_decl.num_parts = i
+					break
+				}
+			}
 			append(&rules.units, parsed_decl)
 		}
 	}
