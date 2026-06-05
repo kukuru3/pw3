@@ -16,7 +16,9 @@ render_all :: proc() {
 	camera_update(&camera, pan, orbt)
 
 	rl.BeginMode3D(mission_cam)
+
 	_render_units()
+
 	rl.EndMode3D()
 
 	_render_screenspace()

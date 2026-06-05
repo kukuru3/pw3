@@ -1,5 +1,7 @@
 package rendering
 
+import "core:fmt"
+import "core:math"
 import "core:math/linalg"
 import km "krog:math"
 import rl "vendor:raylib"
@@ -11,15 +13,15 @@ UIMode :: enum {
 }
 
 UIState :: struct {
-	mode:             UIMode,
-	lastgoodmousepos: vec2,
-	mousepos:         Maybe(vec2),
-	mousedelta:       Maybe(vec2),
-	rectstart:        vec2,
+	mode:                     UIMode,
+	lastgoodmousepos:         vec2,
+	mousepos:                 Maybe(vec2),
+	mousedelta:               Maybe(vec2),
+	rectstart:                vec2,
+	cursor_terrain_intersect: vec3,
 }
 
 process_ui_logic :: proc() {
-
 	sync_unit_uidata()
 
 	newpos := rl.GetMousePosition()
@@ -50,13 +52,32 @@ process_ui_logic :: proc() {
 		if uistate.mode == .DragBox {
 			// select all in box per screenpos
 			uistate.mode = .Normal
-			get_in_box(uistate.rectstart, newpos)
+			selected := units_in_screenspace_box(uistate.rectstart, newpos)
+
+			for k, &v in units_uidata do v.selected = false
+
+			for refu in selected {
+				data := units_uidata[refu]
+				data.selected = true
+				units_uidata[refu] = data
+			}
+		}
+	}
+
+	// compute cursor-terrain intersect:
+	if has_mouse_pos {
+		ray := rl.GetScreenToWorldRay(newpos, mission_cam)
+		terrain_pt: vec3 = {}
+		terrain_up: vec3 = {0, 1, 0}
+		dist_along_ray := km.dot(terrain_pt - ray.position, terrain_up) / km.dot(ray.direction, terrain_up) // I. uh, maybe this works idk
+		if km.is_number(dist_along_ray) {
+			uistate.cursor_terrain_intersect = ray.position + ray.direction * dist_along_ray
 		}
 	}
 }
 
 // slice returned is valid for this frame only, if you want to persist it, clone it elsewhere.
-get_in_box :: proc(a: vec2, b: vec2) -> []RefUnit {
+units_in_screenspace_box :: proc(a: vec2, b: vec2) -> []RefUnit {
 	min := linalg.min(a, b)
 	max := linalg.max(a, b)
 

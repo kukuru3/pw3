@@ -1,6 +1,7 @@
 package rendering
 
 import "core:math"
+import "core:math/linalg"
 import km "krog:math"
 import rl "vendor:raylib"
 
@@ -29,9 +30,11 @@ THETA_SENS :: -0.1
 PHI_SENS :: 0.1
 
 DIST_SENS :: f32(-0.1)
-MIN_DIST :: f32(400.0)
-MAX_DIST :: f32(100.0)
+MAX_DIST :: f32(400.0)
+MIN_DIST :: f32(100.0)
 DIST_POWER :: f32(1.0)
+
+// LiveTweak
 
 camera_update :: proc(cam: ^OrbitCamera, panning: bool, orbiting: bool) {
 	wheel := rl.GetMouseWheelMove()
@@ -41,9 +44,7 @@ camera_update :: proc(cam: ^OrbitCamera, panning: bool, orbiting: bool) {
 		cam.theta += delta.x * THETA_SENS
 		cam.phi += delta.y * PHI_SENS
 	}
-
 	cam.phi = clamp(cam.phi, 20, 80)
-
 	cam.distance += wheel * DIST_SENS
 	cam.distance = clamp(cam.distance, 0, 1)
 
@@ -54,9 +55,13 @@ camera_update :: proc(cam: ^OrbitCamera, panning: bool, orbiting: bool) {
 
 	if panning do cam.target += right * delta.x * PAN_SENS + up * delta.y * PAN_SENS
 
+	camdistfactor := math.pow(cam.distance, DIST_POWER)
+	// while zoom is changing, nudge camera target towards the terrain intersection
+	//
+
 	mission_cam.target = cam.target
 
-	distance := math.lerp(MAX_DIST, MIN_DIST, math.pow(cam.distance, DIST_POWER))
+	distance := math.lerp(MIN_DIST, MAX_DIST, camdistfactor)
 
 	mission_cam.position = cam.target - fwd * distance
 	mission_cam.up = up
