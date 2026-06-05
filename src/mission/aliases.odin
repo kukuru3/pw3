@@ -23,3 +23,7 @@ euler :: km.euler
 pose_identity: Pose
 
 RefUnitDecl :: data.RefUnitDecl
+
+RefUnit :: genmap.Key(Unit)
+RefPart :: genmap.Key(Part)
+RefFaction :: genmap.Key(Faction)

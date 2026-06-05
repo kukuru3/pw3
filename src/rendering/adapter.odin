@@ -7,6 +7,7 @@ Color :: km.Color
 Pose :: km.Pose
 Rot :: km.Rot
 vec3 :: km.Pos
+vec2 :: [2]f32
 
 mul :: km.mul
 

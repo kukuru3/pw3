@@ -10,11 +10,12 @@ import krmath "krog:math"
 import rl "vendor:raylib"
 import rlgl "vendor:raylib/rlgl"
 
+
 render_all :: proc() {
 	pan, orbt := rl.IsMouseButtonDown(.MIDDLE), rl.IsMouseButtonDown(.RIGHT)
 	camera_update(&camera, pan, orbt)
 
-	rl.BeginMode3D(rl_cam)
+	rl.BeginMode3D(mission_cam)
 	_render_units()
 	rl.EndMode3D()
 
@@ -24,12 +25,7 @@ render_all :: proc() {
 		return fmt.ctprintf("(%f %f %f)", v.x, v.y, v.z)
 	}
 
-	diag := fmt.ctprint(
-		"cam",
-		f0(rl_cam.position),
-		f0(rl_cam.target),
-		f0(rl_cam.up),
-	)
+	diag := fmt.ctprint("cam", f0(mission_cam.position), f0(mission_cam.target), f0(mission_cam.up))
 	rl.DrawText(diag, 20, 200, 16, rl.GREEN)
 }
 
@@ -42,6 +38,11 @@ _render_units :: proc() {
 
 @(private)
 _render_screenspace :: proc() {
+	if uistate.mode == .DragBox {
+		min := linalg.min(uistate.rectstart, uistate.lastgoodmousepos)
+		max := linalg.max(uistate.rectstart, uistate.lastgoodmousepos)
+		rl.DrawRectangleLinesEx({min.x, min.y, max.x - min.x, max.y - min.y}, 1, withalpha(rl.SKYBLUE, 0.5))
+	}
 	// render stuff in screenspace (including all the text)
 }
 

@@ -1,10 +1,11 @@
 package mission
+
 import "game:data"
 
 init_mission :: proc() {
 	populate_factions()
 	generate_starting_units()
-	init_ui()
+	init_playerstate()
 }
 
 init_ui :: proc() {

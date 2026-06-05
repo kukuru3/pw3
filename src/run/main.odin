@@ -9,7 +9,6 @@ import "game:mission"
 import "game:rendering"
 
 import "game:data"
-import "game:ui"
 
 import rl "vendor:raylib"
 
@@ -36,6 +35,7 @@ main :: proc() {
 	defer data.release_pinned_memory()
 
 	mission.init_mission()
+
 	defer mission.cleanup_all()
 
 	rendering.camera_init(&rendering.camera)
@@ -53,7 +53,7 @@ main :: proc() {
 		frame_time := rl.GetFrameTime()
 		time.wallclock += frame_time
 
-		ui.process_frame()
+		rendering.process_ui_logic()
 
 		// time accumulator
 		if !time.paused {
@@ -77,7 +77,9 @@ main :: proc() {
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.BLACK)
 
+		rendering.process_ui_logic()
 		rendering.render_all()
+
 
 		dbg.render_debug_info()
 

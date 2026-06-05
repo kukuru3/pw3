@@ -11,7 +11,7 @@ OrbitCamera :: struct {
 	distance: f32,
 }
 
-rl_cam: rl.Camera3D
+mission_cam: rl.Camera3D
 
 camera_init :: proc(cam: ^OrbitCamera) {
 	cam.distance = 0.5
@@ -19,9 +19,9 @@ camera_init :: proc(cam: ^OrbitCamera) {
 	cam.phi = 45
 	cam.theta = 4
 
-	rl_cam.fovy = 20
-	rl_cam.projection = .PERSPECTIVE
-	rl_cam.target = cam.target
+	mission_cam.fovy = 20
+	mission_cam.projection = .PERSPECTIVE
+	mission_cam.target = cam.target
 }
 
 PAN_SENS :: 0.05
@@ -54,10 +54,10 @@ camera_update :: proc(cam: ^OrbitCamera, panning: bool, orbiting: bool) {
 
 	if panning do cam.target += right * delta.x * PAN_SENS + up * delta.y * PAN_SENS
 
-	rl_cam.target = cam.target
+	mission_cam.target = cam.target
 
 	distance := math.lerp(MAX_DIST, MIN_DIST, math.pow(cam.distance, DIST_POWER))
 
-	rl_cam.position = cam.target - fwd * distance
-	rl_cam.up = up
+	mission_cam.position = cam.target - fwd * distance
+	mission_cam.up = up
 }

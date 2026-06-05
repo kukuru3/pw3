@@ -1,24 +1,29 @@
 package mission
 
 import "krog:genmap"
-gamestate: struct {
-	time:          struct {
-		tick:      i32,
-		wallclock: f32,
-		gametime:  f32,
-		interp:    f32,
-		paused:    bool,
-	},
-	world_faction: Key(Faction),
-}
 
+gamestate: Gamestate
+repos: GameRepos
+player_ui_state: PlayerUIState // useful stuff, maintained from outside / ui
 
 GameRepos :: struct {
 	units:    Pool(Unit),
 	parts:    Pool(Part),
 	factions: Pool(Faction),
 }
-repos: GameRepos
+
+Time :: struct {
+	tick:      i32,
+	wallclock: f32,
+	gametime:  f32,
+	interp:    f32,
+	paused:    bool,
+}
+
+Gamestate :: struct {
+	world_faction: Key(Faction),
+	time:          Time,
+}
 
 init_mission_state :: proc() {
 	genmap.init(&repos.units)
@@ -31,10 +36,6 @@ teardown_mission_state :: proc() {
 	genmap.destroy(&repos.parts)
 	genmap.destroy(&repos.factions)
 }
-
-RefUnit :: genmap.Key(Unit)
-RefPart :: genmap.Key(Part)
-RefFaction :: genmap.Key(Faction)
 
 // resolves a dynamic index based on its type T
 // dynamic data lives in repos
@@ -57,10 +58,3 @@ resolve_dyn_forced :: proc(key: $K/genmap.Key($T)) -> ^T {
 is_zero_key :: proc(key: $K/genmap.Key($I)) -> bool {
 	return key.gen == 0 && key.index == 0
 }
-
-
-PlayerUIState :: struct {
-	selection: [dynamic]RefUnit,
-}
-
-player_ui_state: PlayerUIState
