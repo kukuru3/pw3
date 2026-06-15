@@ -45,7 +45,6 @@ render_observers :: proc() {
 	}
 
 	for i in 0 ..< len(pool.values) {
-
 		txt := fmt.ctprintf("[%i] %c %s", i, i32(pool.values[i]), print(pool.refs[i]))
 		rl.DrawText(txt, 40, i32(20 + 20 * i), 16, rl.WHITE)
 	}

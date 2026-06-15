@@ -16,7 +16,8 @@ xinit :: genmap.init
 Color :: km.Color
 Pose :: km.Pose
 Rot :: km.Rot
-vec3 :: km.Pos
+vec3 :: [3]f32
+vec2 :: [2]f32
 
 euler :: km.euler
 

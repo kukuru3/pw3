@@ -12,23 +12,24 @@ import rlgl "vendor:raylib/rlgl"
 
 
 render_all :: proc() {
-	pan, orbt := rl.IsMouseButtonDown(.MIDDLE), rl.IsMouseButtonDown(.RIGHT)
+	is_alt := rl.IsKeyDown(.LEFT_ALT) || rl.IsKeyDown(.RIGHT_ALT)
+	pan, orbt := rl.IsMouseButtonDown(.MIDDLE), rl.IsMouseButtonDown(.RIGHT) && is_alt
 	camera_update(&camera, pan, orbt)
 
 	rl.BeginMode3D(mission_cam)
 
+	_render_grid()
 	_render_units()
 
 	rl.EndMode3D()
 
 	_render_screenspace()
+	// f0 :: proc(v: [3]f32) -> cstring {
+	// 	return fmt.ctprintf("(%f %f %f)", v.x, v.y, v.z)
+	// }
 
-	f0 :: proc(v: [3]f32) -> cstring {
-		return fmt.ctprintf("(%f %f %f)", v.x, v.y, v.z)
-	}
-
-	diag := fmt.ctprint("cam", f0(mission_cam.position), f0(mission_cam.target), f0(mission_cam.up))
-	rl.DrawText(diag, 20, 200, 16, rl.GREEN)
+	// diag := fmt.ctprint("cam", f0(mission_cam.position), f0(mission_cam.target), f0(mission_cam.up))
+	// rl.DrawText(diag, 20, 200, 16, rl.GREEN)
 }
 
 @(private = "file")
@@ -36,6 +37,52 @@ _render_units :: proc() {
 	for p in mission.repos.parts.values {
 		_draw_part(p)
 	}
+
+	for &u in mission.repos.units.values {
+		if uistate.units[u.key].selected {
+			tc, ok := u.orders.target.(mission.vec3)
+			if ok {
+				rlgl.Begin(rlgl.LINES); rlgl.Color4ub(0, 100, 100, 255)
+				rlgl.Vertex3f(u.pose.position.x, u.pose.position.y, u.pose.position.z)
+				rlgl.Vertex3f(tc.x, tc.y, tc.z)
+				rlgl.End()
+
+				a := mission.angle_to({}, tc)
+				fmt.println("Angle is ", a)
+			}
+		}
+	}
+
+}
+
+@(private = "file")
+_render_grid :: proc() {
+	rlgl.Begin(rlgl.LINES)
+	rlgl.Color4ub(255, 255, 255, 60)
+
+	for i in -10 ..= 10 {
+		rlgl.Vertex3f(-40, 0, f32(i) * 4)
+		rlgl.Vertex3f(40, 0, f32(i) * 4)
+	}
+
+	for i in -10 ..= 10 {
+		rlgl.Vertex3f(f32(i) * 4, 0, -40)
+		rlgl.Vertex3f(f32(i) * 4, 0, 40)
+	}
+
+	rlgl.Color4ub(255, 0, 0, 255)
+	rlgl.Vertex3f(0, 0, 0)
+	rlgl.Vertex3f(20, 0, 0)
+
+	rlgl.Color4ub(55, 55, 255, 255)
+	rlgl.Vertex3f(0, 0, 0)
+	rlgl.Vertex3f(0, 0, 20)
+
+	rlgl.Color4ub(0, 200, 0, 255)
+	rlgl.Vertex3f(0, 0, 0)
+	rlgl.Vertex3f(0, 20, 0)
+
+	rlgl.End()
 }
 
 @(private)

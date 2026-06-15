@@ -6,8 +6,9 @@ Orders :: struct {
 }
 
 Target :: union {
-	RefUnit,
+	Key(Unit),
 	vec3,
+	vec2,
 }
 
 Action :: enum {

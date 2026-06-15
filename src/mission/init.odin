@@ -39,8 +39,8 @@ find_blueprint :: proc(name: string) -> ^data.UnitDeclaration {
 
 @(private = "file")
 generate_starting_units :: proc() {
-	u := spawn("Testing", {5, 0, 0}, repos.factions.refs[1])
-	u.pose.rotation = euler({0, 45, 0})
+	u := spawn("Testing", {0, 0, 0}, repos.factions.refs[1])
+	u.pose.rotation = euler({0, 0, 0})
 }
 
 // in the future, we may want to disambiguate between mid-mission instantiation and on-startup instantiation

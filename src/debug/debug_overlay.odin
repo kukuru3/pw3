@@ -1,4 +1,4 @@
-package omicron_debug
+package pw3_debug
 
 import "core:fmt"
 import "krog:debug"

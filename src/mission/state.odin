@@ -12,12 +12,20 @@ GameRepos :: struct {
 	factions: Pool(Faction),
 }
 
+@(private = "file")
+TimePhase :: enum {
+	Unknown,
+	Tick,
+	Render,
+}
+
 Time :: struct {
 	tick:      i32,
 	wallclock: f32,
 	gametime:  f32,
 	interp:    f32,
 	paused:    bool,
+	phase:     TimePhase,
 }
 
 Gamestate :: struct {

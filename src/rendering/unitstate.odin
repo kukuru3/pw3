@@ -10,23 +10,21 @@ UnitUIData :: struct {
 }
 RefUnit :: mission.RefUnit
 
-units_uidata: map[RefUnit]UnitUIData
-
 // O(n) list maintenance - not terrible, but nontrivial when unit counts go large.
 // when that happens we will hook into unit lifecycle specifically, either in genmap itself
 // or into our own build and destroy methods
 @(private = "package")
 sync_unit_uidata :: proc() {
 	for ref in mission.repos.units.refs {
-		if ref not_in units_uidata do units_uidata[ref] = {}
+		if ref not_in uistate.units do uistate.units[ref] = {}
 	}
-	for ref, _ in units_uidata {
-		if !genmap.has_ref(mission.repos.units, ref) do delete_key(&units_uidata, ref)
+	for ref, _ in uistate.units {
+		if !genmap.has_ref(mission.repos.units, ref) do delete_key(&uistate.units, ref)
 	}
 
 	clear(&mission.player_ui_state.selection)
 
-	for k, &v in units_uidata {
+	for k, &v in uistate.units {
 		u := mission.resolve_dyn_forced(k)
 		v.screenspace_position = screenpos(u.pose.position)
 		if v.selected do append(&mission.player_ui_state.selection, k)

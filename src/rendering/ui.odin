@@ -3,6 +3,7 @@ package rendering
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
+import "game:mission"
 import km "krog:math"
 import rl "vendor:raylib"
 
@@ -19,6 +20,7 @@ UIState :: struct {
 	mousedelta:               Maybe(vec2),
 	rectstart:                vec2,
 	cursor_terrain_intersect: vec3,
+	units:                    map[RefUnit]UnitUIData,
 }
 
 process_ui_logic :: proc() {
@@ -54,12 +56,27 @@ process_ui_logic :: proc() {
 			uistate.mode = .Normal
 			selected := units_in_screenspace_box(uistate.rectstart, newpos)
 
-			for k, &v in units_uidata do v.selected = false
+			for k, &v in uistate.units do v.selected = false
 
 			for refu in selected {
-				data := units_uidata[refu]
+				data := uistate.units[refu]
 				data.selected = true
-				units_uidata[refu] = data
+				uistate.units[refu] = data
+			}
+		}
+
+		if rl.IsMouseButtonPressed(.RIGHT) {
+			if uistate.mode == .Normal {
+				for k, &v in uistate.units {
+					if v.selected {
+						// for now just move the first selected unit to the clicked location, eventually we will have a proper order queue and this will be an order to move to the clicked location
+						u := mission.resolve_dyn_forced(k)
+						u.orders.target = uistate.cursor_terrain_intersect
+						u.orders.action = .Move
+						// u.pose.position = uistate.cursor_terrain_intersect
+						break
+					}
+				}
 			}
 		}
 	}
@@ -83,7 +100,7 @@ units_in_screenspace_box :: proc(a: vec2, b: vec2) -> []RefUnit {
 
 	result := make([dynamic]RefUnit, 0, 32, context.temp_allocator)
 
-	for ref, uidata in units_uidata {
+	for ref, uidata in uistate.units {
 		if uidata.screenspace_position.x >= min.x &&
 		   uidata.screenspace_position.y >= min.y &&
 		   uidata.screenspace_position.x <= max.x &&
@@ -91,5 +108,11 @@ units_in_screenspace_box :: proc(a: vec2, b: vec2) -> []RefUnit {
 			append(&result, ref)
 		}
 	}
+	return result[:]
+}
+
+get_selected_units :: proc() -> []RefUnit {
+	result := make([dynamic]RefUnit, 0, 32, context.temp_allocator)
+	for ref, uidata in uistate.units do if uidata.selected do append(&result, ref)
 	return result[:]
 }

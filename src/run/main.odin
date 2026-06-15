@@ -50,6 +50,8 @@ main :: proc() {
 	time := &mission.gamestate.time
 
 	for !rl.WindowShouldClose() {
+		time.phase = .Tick
+
 		frame_time := rl.GetFrameTime()
 		time.wallclock += frame_time
 
@@ -73,14 +75,14 @@ main :: proc() {
 			time.paused = !time.paused
 		}
 
+		// RENDER
+		time.phase = .Render
 		// devtools._dev_update_transformlogic()
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.BLACK)
 
 		rendering.process_ui_logic()
 		rendering.render_all()
-
-
 		dbg.render_debug_info()
 
 		rl.EndDrawing()
