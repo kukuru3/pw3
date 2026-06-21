@@ -1,8 +1,10 @@
 package mission
 
 import "core:fmt"
+import "core:math"
 import "core:math/linalg"
 import "game:data"
+import km "krog:math"
 
 TankMotor :: struct {
 	current_speed: f32,
@@ -49,14 +51,16 @@ tick_motor :: proc(unit: ^Unit) {
 	if has_target_coords {
 		motor := &unit.motor
 
-		f := delta_facing(unit.pose, target_coords)
+		// desired_horizontal_facing := absolute_facing(unit.pose.position, target_coords)
 
 		switch &m in unit.motor {
 			case TankMotor: {
-
-						// if we are facing away, face toward:
-						// bd := braking_distance(m.current_speed, current_accel)
-
+						desired_fwd := km.normalize(target_coords - unit.pose.position)
+						desired_up := vec3{0, 1, 0}
+						desired_rot := km.quaternion_lookrotation(desired_fwd, desired_up)
+						delta_rot := (1 / unit.pose.rotation) * desired_rot
+						angle, axis := linalg.angle_axis_from_quaternion(delta_rot)
+						fmt.printfln("dfwd: %v, angle: %f, axis: %v", desired_fwd, angle * math.DEG_PER_RAD, axis)
 					}
 		}
 	}

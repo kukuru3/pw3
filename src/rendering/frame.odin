@@ -47,8 +47,8 @@ _render_units :: proc() {
 				rlgl.Vertex3f(tc.x, tc.y, tc.z)
 				rlgl.End()
 
-				a := mission.angle_to({}, tc)
-				fmt.println("Angle is ", a)
+				// a := mission.angle_to({}, tc)
+				// fmt.println("Angle is ", a)
 			}
 		}
 	}

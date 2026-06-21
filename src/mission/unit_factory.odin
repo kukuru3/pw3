@@ -41,6 +41,12 @@ build_unit :: proc(declkey: data.RefUnitDecl) -> (result_unitkey: RefUnit, ok: b
 		key_thispart, part := xinsert(&repos.parts, created_part)
 		keys[i] = key_thispart
 
+		if _, ok := bp.movement.airplane.?; ok {
+
+		}
+
+		unitptr.motor = TankMotor{}
+
 		append(&unitptr.structure.parts, key_thispart)
 	}
 

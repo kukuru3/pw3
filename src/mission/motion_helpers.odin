@@ -15,15 +15,15 @@ angle_to :: proc(from: vec3, to: vec3) -> f32 {
 	return q * math.DEG_PER_RAD
 }
 
-delta_facing :: proc(p: Pose, target: vec3) -> f32 {
-	desired_forward := km.normalize(target - p.position)
-	current_forward := km.mul(vec3{0, 0, 1}, p.rotation)
+// Returns the horizontal angle in degrees between the current facing of the pose and the target position
+
+absolute_facing :: proc(from: vec3, target: vec3) -> f32 {
+	desired_forward := km.normalize(target - from)
 	q := linalg.atan2(desired_forward.z, desired_forward.x)
 	q *= math.DEG_PER_RAD
-
-	// fmt.println("target", target, "fwd:", current_forward, "desired", desired_forward, "hor angle (atan2)", q)
 	return q
 }
+
 
 Degs :: distinct f32
 Rads :: distinct f32
